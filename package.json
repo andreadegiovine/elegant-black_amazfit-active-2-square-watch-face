@@ -1,0 +1,14 @@
+{
+  "name": "amazfit-active2-square-made-in-italy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Elegant Black analog watch face for the Amazfit Active 2 Square (Zepp OS), with a browser-based editor",
+  "scripts": {
+    "assets": "node tools/render_assets.js designer/config.json",
+    "build": "npm run assets && zeus build"
+  },
+  "devDependencies": {
+    "@zeppos/zeus-cli": "^1.10.3",
+    "playwright": "^1.50.0"
+  }
+}

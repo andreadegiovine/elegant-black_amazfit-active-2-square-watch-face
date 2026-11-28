@@ -1,0 +1,27 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1000001,
+    "appName": "Elegant Black",
+    "appType": "watchface",
+    "version": { "code": 1, "name": "1.0.0" },
+    "icon": "icon.png",
+    "vender": "you",
+    "description": "Quadrante analogico nero con dettagli bianchi, data e batteria"
+  },
+  "permissions": [],
+  "runtime": { "apiVersion": { "compatible": "3.0", "target": "4.2", "minVersion": "3.0" } },
+  "targets": {
+    "default": {
+      "module": { "watchface": { "path": "watchface/index", "main": 1, "editable": 1, "lang": "" } },
+      "platforms": [
+        { "name": "active2-square", "deviceSource": 10223873 },
+        { "name": "active2-square-b", "deviceSource": 10223875 },
+        { "name": "active2-square-cn", "deviceSource": 10223872 }
+      ],
+      "designWidth": 390
+    }
+  },
+  "i18n": { "en-US": { "appName": "Elegant Black" } },
+  "defaultLanguage": "en-US"
+}

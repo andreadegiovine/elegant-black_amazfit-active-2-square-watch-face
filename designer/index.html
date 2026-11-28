@@ -1,0 +1,562 @@
+<title>Studio Quadrante</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: due schermate affiancate (normale / AOD) in alto, sotto i controlli a colonne per gruppo. */
+:root {
+  --bg: #f3f3f1;
+  --panel: #ffffff;
+  --fg: #16171a;
+  --muted: #62656c;
+  --line: #d9dad6;
+  --accent: #2d5bd6;
+  --accent-fg: #ffffff;
+  --screen-ring: #b9bbb6;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111214; --panel: #1a1b1e; --fg: #eceded; --muted: #9a9da4;
+    --line: #2e3035; --accent: #7aa2ff; --accent-fg: #0b1020; --screen-ring: #3a3c42;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111214; --panel: #1a1b1e; --fg: #eceded; --muted: #9a9da4;
+  --line: #2e3035; --accent: #7aa2ff; --accent-fg: #0b1020; --screen-ring: #3a3c42;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 860px; width: 100%; margin: 0 auto; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+figcaption { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+figcaption span { font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.screen { width: 100%; height: auto; display: block; max-width: 100%; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+button { font: inherit; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+fieldset { margin: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { padding: 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.row { display: grid; grid-template-columns: 1fr 56px; gap: 2px 10px; align-items: center; }
+.row label { grid-column: 1 / 2; font-size: 13px; }
+.row output { grid-column: 2; grid-row: 1; text-align: right; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.row input[type=range] { grid-column: 1 / 3; width: 100%; accent-color: var(--accent); margin: 0; }
+.row.text { grid-template-columns: 1fr 1fr; }
+.row.text input { width: 100%; font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; }
+.radios { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.radios .rl { width: 100%; font-size: 13px; }
+.radios label { display: flex; align-items: center; gap: 6px; }
+.slot { display: grid; grid-template-columns: 1fr 64px; gap: 4px 8px; align-items: center; }
+.slot label { grid-column: 1 / 3; font-size: 13px; }
+.slot select, .slot input { font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; min-width: 0; width: 100%; }
+.check { display: flex; align-items: center; gap: 8px; }
+textarea { width: 100%; min-height: 120px; font-family: var(--font-mono); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 8px; resize: vertical; }
+.note { color: var(--muted); font-size: 12px; margin: 0; line-height: 1.5; }
+.msg { font-size: 12px; color: var(--muted); min-height: 1.4em; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Studio Quadrante</h1>
+    <span class="sub">Amazfit Active 2 Square · 390×450 px · 341 ppi · angoli 86 px</span>
+  </header>
+
+  <div class="stage">
+    <figure><figcaption>Normale <span id="capN"></span></figcaption><div id="screenN"></div></figure>
+    <figure><figcaption>AOD <span id="capA"></span></figcaption><div id="screenA"></div></figure>
+  </div>
+
+  <div class="bar">
+    <div class="check"><input type="checkbox" id="live"><label for="live">Ora attuale</label></div>
+    <button id="copy" class="primary" type="button">Copia configurazione</button>
+    <button id="reset" type="button">Ripristina</button>
+    <span class="msg" id="msg" role="status"></span>
+  </div>
+
+  <div class="controls" id="controls"></div>
+
+  <fieldset>
+    <legend>Configurazione (JSON)</legend>
+    <textarea id="json" spellcheck="false" aria-label="Configurazione JSON"></textarea>
+    <div class="bar" style="border:0;padding:0;background:none">
+      <button id="apply" type="button">Applica JSON incollato</button>
+      <p class="note">Modifica i valori qui o con i cursori. Per portarli nel progetto Zepp, copia il JSON e incollalo in chat: rigenero gli asset da quello.</p>
+    </div>
+  </fieldset>
+</div>
+
+<script>
+const DEFAULTS = {
+  "W": 390,
+  "H": 450,
+  "margin": 0,
+  "corner": 86,
+  "tickMain": 30,
+  "tickMainW": 7,
+  "tickHour": 20,
+  "tickHourW": 7,
+  "tickMin": 9,
+  "tickMinW": 3,
+  "numBig": 44,
+  "numSmall": 24,
+  "numGap": 10,
+  "hourLen": 105,
+  "hourTail": 18,
+  "hourW": 9,
+  "minLen": 160,
+  "minTail": 22,
+  "minW": 7,
+  "secLen": 146,
+  "secTail": 36,
+  "secW": 2,
+  "dateSize": 26,
+  "dateY": 115,
+  "battSize": 26,
+  "battBottom": 115,
+  "h": 8,
+  "m": 6,
+  "s": 59,
+  "dateText": "SAB 28/11/26",
+  "slot1": "battery",
+  "slot1Value": "84",
+  "slot2": "steps",
+  "slot2Value": "4500",
+  "slot3": "none",
+  "slot3Value": "",
+  "iconSize": 22,
+  "rowGap": 6,
+  "sepGap": 25,
+  "aodMinuteTicks": false,
+  "aodNumbers": false,
+  "colorNormal": "#ffffff",
+  "colorAod": "#808080",
+  "aodHands": "outline",
+  "aodOutlineTicks": true,
+  "valueDigits": 5,
+  "editable": true,
+  "options": [
+    "battery",
+    "steps",
+    "hr",
+    "cal",
+    "dist",
+    "stand",
+    "active",
+    "pai"
+  ]
+};
+const GROUPS = [
+  ["Display", [
+    ["margin", "Margine dal bordo", 0, 30, 1],
+    ["corner", "Raggio angoli", 0, 120, 1]]],
+  ["Tacche", [
+    ["tickMain", "Lunghezza 12·3·6·9", 4, 60, 1],
+    ["tickMainW", "Spessore 12·3·6·9", 1, 12, 0.5],
+    ["tickHour", "Lunghezza altre ore", 4, 60, 1],
+    ["tickHourW", "Spessore altre ore", 1, 10, 0.5],
+    ["tickMin", "Lunghezza minuti", 2, 30, 1],
+    ["tickMinW", "Spessore minuti", 0.5, 5, 0.5]]],
+  ["Numeri", [
+    ["numBig", "Dimensione principali", 20, 70, 1],
+    ["numSmall", "Dimensione secondari", 12, 40, 1],
+    ["numGap", "Distanza dalla tacca", 0, 30, 1]]],
+  ["Lancette", [
+    ["hourLen", "Ore: lunghezza", 60, 160, 1],
+    ["hourTail", "Ore: coda", 0, 50, 1],
+    ["hourW", "Ore: spessore", 3, 20, 1],
+    ["minLen", "Minuti: lunghezza", 100, 215, 1],
+    ["minTail", "Minuti: coda", 0, 50, 1],
+    ["minW", "Minuti: spessore", 2, 16, 1],
+    ["secLen", "Secondi: lunghezza", 80, 215, 1],
+    ["secTail", "Secondi: coda", 0, 60, 1],
+    ["secW", "Secondi: spessore", 1, 6, 0.5]]],
+  ["Testi (solo normale)", [
+    ["dateSize", "Data: dimensione", 14, 44, 1],
+    ["dateY", "Data: distanza dall'alto", 20, 215, 1],
+    ["battSize", "Batteria: dimensione", 14, 44, 1],
+    ["battBottom", "Batteria: distanza dal basso", 20, 215, 1],
+    ["iconSize", "Icone: altezza", 10, 40, 1],
+    ["rowGap", "Spazio tra icone e numeri", 0, 20, 1],
+    ["sepGap", "Spazio tra i dati", 0, 40, 1],
+    ["valueDigits", "Cifre riservate ai valori", 2, 6, 1]]],
+  ["Ora di anteprima", [
+    ["h", "Ore", 0, 11, 1],
+    ["m", "Minuti", 0, 59, 1],
+    ["s", "Secondi", 0, 59, 1]]]
+];
+
+let cfg = Object.assign({}, DEFAULTS);
+
+/* ---------- geometria ---------- */
+// Intersezione di un raggio dal centro (angolo orario dal 12) con un rettangolo arrotondato.
+function rrectHit(a, hw, hh, r, cx, cy) {
+  const dx = Math.sin(a), dy = -Math.cos(a);
+  let t = Math.min(Math.abs(dx) > 1e-9 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-9 ? hh / Math.abs(dy) : 1e9);
+  let x = dx * t, y = dy * t;
+  if (Math.abs(x) > hw - r && Math.abs(y) > hh - r) {
+    const ccx = Math.sign(x) * (hw - r), ccy = Math.sign(y) * (hh - r);
+    const b = dx * ccx + dy * ccy, c = ccx * ccx + ccy * ccy - r * r;
+    t = b + Math.sqrt(b * b - c);
+    x = dx * t; y = dy * t;
+  }
+  return [cx + x, cy + y];
+}
+const f = n => +n.toFixed(2);
+
+/* ---------- SVG ---------- */
+const FONT = `"Liberation Sans", Arial, Helvetica, sans-serif`;
+
+function ticksSvg(c, withMinutes, color, outline) {
+  const cx = c.W / 2, cy = c.H / 2, HW = c.W / 2 - c.margin, HH = c.H / 2 - c.margin;
+  const pt = (a, inset) => rrectHit(a, HW - inset, HH - inset, Math.max(c.corner - c.margin - inset, 1), cx, cy);
+  let out = "";
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180;
+    let inset, w;
+    if (i % 15 === 0) { inset = c.tickMain; w = c.tickMainW; }
+    else if (i % 5 === 0) { inset = c.tickHour; w = c.tickHourW; }
+    else { if (!withMinutes) continue; inset = c.tickMin; w = c.tickMinW; }
+    const [x1, y1] = pt(a, 0), [x2, y2] = pt(a, inset);
+    if (outline && w >= 3) {
+      // solo bordo: rettangolo vuoto con contorno di 1 px
+      const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+      const nx = -dy / l * (w / 2 - 0.5), ny = dx / l * (w / 2 - 0.5);
+      const pts = [[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]].map(q => f(q[0]) + "," + f(q[1])).join(" ");
+      out += `<polygon points="${pts}" fill="none" stroke="${color}" stroke-width="1" stroke-linejoin="miter"/>`;
+    } else {
+      out += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${color}" stroke-width="${w}"/>`;
+    }
+  }
+  return out;
+}
+
+function numbersSvg(c, color) {
+  const cx = c.W / 2, cy = c.H / 2, HW = c.W / 2 - c.margin, HH = c.H / 2 - c.margin;
+  let out = "";
+  for (let h = 1; h <= 12; h++) {
+    const a = (h % 12) * 30, ar = a * Math.PI / 180;
+    const main = h % 3 === 0;
+    const size = main ? c.numBig : c.numSmall;
+    const tw = String(h).length * size * 0.556, th = size * 0.716;
+    const half = main ? (a === 90 || a === 270 ? tw / 2 : th / 2) : Math.hypot(tw, th) / 2 * 0.85;
+    const inset = (main ? c.tickMain : c.tickHour) + c.numGap + half;
+    const [x, y] = rrectHit(ar, HW - inset, HH - inset, 1, cx, cy);
+    out += `<text x="${f(x)}" y="${f(y + th / 2)}" text-anchor="middle" font-family='${FONT}' font-size="${size}" fill="${color}">${h}</text>`;
+  }
+  return out;
+}
+
+// Dati selezionabili per la riga in basso
+const METRICS = {
+  battery: { label: "Batteria %", sample: "84" },
+  steps:   { label: "Passi", sample: "4500" },
+  hr:      { label: "Battito", sample: "72" },
+  cal:     { label: "Calorie", sample: "320" },
+  dist:    { label: "Distanza (km)", sample: "3.2" },
+  stand:   { label: "Ore in piedi", sample: "8" },
+  active:  { label: "Minuti attivi", sample: "35" },
+  pai:     { label: "PAI", sample: "74" }
+};
+const ICON_RATIO = { battery: 0.55, steps: 0.7, hr: 0.95, cal: 0.7, dist: 0.7, stand: 0.55, active: 0.65, pai: 0.95 };
+function iconDims(c) {
+  const out = {};
+  for (const id in METRICS) out[id] = { w: Math.round(c.iconSize * ICON_RATIO[id]), h: c.iconSize };
+  return out;
+}
+// Icone disegnate in un viewBox proprio e adattate a w x h senza deformarsi
+const nested = (w, h, vb, inner) => `<svg x="0" y="0" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;
+function iconInner(id, w, h, color) {
+  switch (id) {
+    case "battery": {
+      // verticale, polo in alto, riempita a metà
+      const th = Math.max(2, Math.round(h * 0.1)), tw = Math.max(3, Math.round(w * 0.4)), bodyH = h - th;
+      return `<rect x="${f((w - tw) / 2)}" y="0" width="${tw}" height="${th + 1}" rx="1" fill="${color}"/>` +
+        `<rect x="1" y="${f(th + 1)}" width="${f(w - 2)}" height="${f(bodyH - 2)}" rx="2.5" fill="none" stroke="${color}" stroke-width="2"/>` +
+        `<rect x="3.5" y="${f(th + bodyH / 2)}" width="${f(w - 7)}" height="${f(bodyH / 2 - 3.5)}" rx="1" fill="${color}"/>`;
+    }
+    case "steps": {
+      const c = (cx, cy, r) => `<circle cx="${f(w * cx)}" cy="${f(h * cy)}" r="${f(r)}" fill="${color}"/>`;
+      const r = w * 0.1;
+      return c(0.24, 0.1, r * 1.35) + c(0.45, 0.065, r) + c(0.64, 0.085, r * 0.9) + c(0.8, 0.13, r * 0.8) +
+        `<ellipse cx="${f(w * 0.5)}" cy="${f(h * 0.34)}" rx="${f(w * 0.42)}" ry="${f(h * 0.15)}" fill="${color}"/>` +
+        `<path d="M ${f(w * 0.2)} ${f(h * 0.4)} Q ${f(w * 0.3)} ${f(h * 0.62)} ${f(w * 0.28)} ${f(h * 0.7)} L ${f(w * 0.72)} ${f(h * 0.7)} Q ${f(w * 0.7)} ${f(h * 0.5)} ${f(w * 0.8)} ${f(h * 0.4)} Z" fill="${color}"/>` +
+        `<ellipse cx="${f(w * 0.5)}" cy="${f(h * 0.84)}" rx="${f(w * 0.26)}" ry="${f(h * 0.13)}" fill="${color}"/>`;
+    }
+    case "hr":
+      return nested(w, h, "0 0 100 90", `<path d="M50 88 C10 58 0 34 14 17 C27 3 44 9 50 24 C56 9 73 3 86 17 C100 34 90 58 50 88 Z" fill="${color}"/>`);
+    case "cal":
+      return nested(w, h, "0 0 70 100", `<path d="M35 0 C40 25 68 40 68 68 C68 88 53 100 35 100 C17 100 2 88 2 68 C2 52 12 44 18 34 C20 46 26 50 30 50 C26 34 28 16 35 0 Z" fill="${color}"/>`);
+    case "dist":
+      return nested(w, h, "0 0 70 100", `<path fill-rule="evenodd" d="M35 0 C16 0 2 14 2 33 C2 58 35 100 35 100 C35 100 68 58 68 33 C68 14 54 0 35 0 Z M35 20 a13 13 0 1 0 0.01 0 Z" fill="${color}"/>`);
+    case "stand":
+      return nested(w, h, "0 0 55 100", `<circle cx="27.5" cy="10" r="10" fill="${color}"/><rect x="12" y="24" width="31" height="40" rx="8" fill="${color}"/><rect x="14" y="58" width="12" height="42" rx="5" fill="${color}"/><rect x="29" y="58" width="12" height="42" rx="5" fill="${color}"/>`);
+    case "active":
+      return nested(w, h, "0 0 65 100", `<polygon points="40,0 4,56 28,56 20,100 61,40 36,40" fill="${color}"/>`);
+    case "pai":
+      return nested(w, h, "0 0 100 100", `<polygon points="50,3 62,36 97,37 69,58 79,92 50,72 21,92 31,58 3,37 38,36" fill="${color}"/>`);
+  }
+  return "";
+}
+const textW = (t, size) => Array.from(String(t)).reduce((a, ch) => a + size * (/\d/.test(ch) ? 0.556 : ch === "." ? 0.278 : 0.6), 0);
+// Geometria della riga: ogni dato occupa una zona fissa (valore allineato a destra + icona),
+// perché sull'orologio i valori sono immagini-cifre e il layout non si ricentra.
+function rowGeom(c) {
+  const d = iconDims(c), sz = c.battSize;
+  const digitW = Math.round(sz * 0.556), dotW = Math.round(sz * 0.278) + 1, digitH = Math.round(sz * 0.716) + 2;
+  const slots = [1, 2, 3].map(i => ({ n: i, id: c["slot" + i], v: c["slot" + i + "Value"] })).filter(x => x.id && x.id !== "none");
+  const used = [...new Set([...slots.map(x => x.id), ...(c.editable ? c.options : [])])].filter(id => METRICS[id]);
+  const iconW = used.length ? Math.max(...used.map(id => d[id].w)) : 0;
+  const vw = c.valueDigits * digitW, zw = vw + c.rowGap + iconW, zh = Math.max(c.iconSize, digitH) + 8;
+  const total = slots.length * zw + Math.max(slots.length - 1, 0) * c.sepGap;
+  const x0 = Math.round((c.W - total) / 2), y0 = c.H - c.battBottom;
+  const zones = slots.map((x, i) => Object.assign({}, x, { x: x0 + i * (zw + c.sepGap), y: Math.round(y0 - zh / 2) }));
+  return { d, sz, digitW, dotW, digitH, vw, zw, zh, iconW, used, zones, y0 };
+}
+function rowSvg(c, color) {
+  const g = rowGeom(c);
+  let out = "";
+  for (const z of g.zones) {
+    out += `<text x="${z.x + g.vw}" y="${f(g.y0 + g.sz * 0.358)}" text-anchor="end" font-family='${FONT}' font-size="${g.sz}" fill="${color}">${z.v}</text>`;
+    out += `<g transform="translate(${z.x + g.vw + c.rowGap} ${f(g.y0 - g.d[z.id].h / 2)})">${iconInner(z.id, g.d[z.id].w, g.d[z.id].h, color)}</g>`;
+  }
+  return out;
+}
+const svgWrap = (w, h, inner) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${inner}</svg>`, w, h });
+function iconParts(c, color) {
+  const g = rowGeom(c), out = {};
+  for (const id in METRICS) {
+    const { w, h } = g.d[id];
+    out[`icon_${id}.png`] = svgWrap(w, h, iconInner(id, w, h, color));
+    // anteprima mostrata nella schermata di modifica dell'orologio
+    out[`preview_${id}.png`] = svgWrap(g.zw, g.zh, `<rect width="${g.zw}" height="${g.zh}" fill="#000"/>` +
+      `<text x="${g.vw}" y="${f(g.zh / 2 + g.sz * 0.358)}" text-anchor="end" font-family='${FONT}' font-size="${g.sz}" fill="${color}">${METRICS[id].sample}</text>` +
+      `<g transform="translate(${g.vw + c.rowGap} ${f(g.zh / 2 - g.d[id].h / 2)})">${iconInner(id, g.d[id].w, h, color)}</g>`);
+  }
+  // cifre per TEXT_IMG (0-9, punto)
+  for (let n = 0; n <= 9; n++) {
+    out[`font_${n}.png`] = svgWrap(g.digitW, g.digitH, `<text x="${g.digitW / 2}" y="${f((g.digitH + g.sz * 0.716) / 2)}" text-anchor="middle" font-family='${FONT}' font-size="${g.sz}" fill="${color}">${n}</text>`);
+  }
+  out["font_dot.png"] = svgWrap(g.dotW, g.digitH, `<text x="${g.dotW / 2}" y="${f((g.digitH + g.sz * 0.716) / 2)}" text-anchor="middle" font-family='${FONT}' font-size="${g.sz}" fill="${color}">.</text>`);
+  // maschere e cornice di selezione per la modalità modifica
+  out["mask100.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000"/>`);
+  out["mask70.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="0.7"/>`);
+  out["tip.png"] = svgWrap(120, 32, `<rect x="0.5" y="0.5" width="119" height="31" rx="16" fill="#1c1c1c" stroke="#fff" stroke-opacity="0.5"/>`);
+  out["select.png"] = svgWrap(g.zw, g.zh, `<rect x="1" y="1" width="${g.zw - 2}" height="${g.zh - 2}" rx="8" fill="none" stroke="#fff" stroke-width="2"/>`);
+  return out;
+}
+
+function handPoly(len, tail, w) {
+  const hw = w / 2, sh = Math.min(18, len * 0.3);
+  return `${0},${-len} ${hw},${-len + sh} ${hw},${tail} ${-hw},${tail} ${-hw},${-len + sh}`;
+}
+function handsSvg(c, withSeconds, color, ws, outline) {
+  const cx = c.W / 2, cy = c.H / 2;
+  const ah = (c.h % 12) * 30 + c.m * 0.5, am = c.m * 6 + c.s * 0.1, as = c.s * 6;
+  const paint = outline ? `fill="none" stroke="${color}" stroke-width="1" stroke-linejoin="miter"` : `fill="${color}"`;
+  let out = `<g transform="translate(${cx} ${cy})">`;
+  out += `<polygon transform="rotate(${ah})" points="${handPoly(c.hourLen, c.hourTail, c.hourW * ws)}" ${paint}/>`;
+  out += `<polygon transform="rotate(${am})" points="${handPoly(c.minLen, c.minTail, c.minW * ws)}" ${paint}/>`;
+  if (withSeconds) out += `<rect transform="rotate(${as})" x="${-c.secW / 2}" y="${-c.secLen}" width="${c.secW}" height="${c.secLen + c.secTail}" fill="${color}"/>`;
+  out += `<circle r="10" fill="${color}"/><circle r="4" fill="#000"/></g>`;
+  return out;
+}
+
+// part: 'normal' | 'aod' (schermata intera), oppure parti singole per l'export
+function svgFor(c, part, framed) {
+  const W = c.W, H = c.H;
+  let body = "";
+  const cn = c.colorNormal, ca = c.colorAod, wsA = c.aodHands === "thin" ? 0.5 : 1, outA = c.aodHands === "outline";
+  if (part === "normal") {
+    body = ticksSvg(c, true, cn, false) + numbersSvg(c, cn) +
+      `<text x="${W / 2}" y="${c.dateY + c.dateSize * 0.36}" text-anchor="middle" font-family='${FONT}' font-size="${c.dateSize}" fill="${cn}">${c.dateText}</text>` +
+      rowSvg(c, cn) + handsSvg(c, true, cn, 1, false);
+  } else if (part === "aod") {
+    body = ticksSvg(c, c.aodMinuteTicks, ca, c.aodOutlineTicks) + (c.aodNumbers ? numbersSvg(c, ca) : "") + handsSvg(c, false, ca, wsA, outA);
+  } else if (part === "bg") {
+    body = ticksSvg(c, true, cn, false) + numbersSvg(c, cn);
+  } else if (part === "bg_aod") {
+    body = ticksSvg(c, c.aodMinuteTicks, ca, c.aodOutlineTicks) + (c.aodNumbers ? numbersSvg(c, ca) : "");
+  }
+  const clip = framed ? `<defs><clipPath id="clip-${part}"><rect width="${W}" height="${H}" rx="${c.corner}"/></clipPath></defs>` : "";
+  const open = framed ? `<g clip-path="url(#clip-${part})">` : "<g>";
+  const ring = framed ? `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${c.corner}" fill="none" stroke="var(--screen-ring)" stroke-width="1"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="screen" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${clip}${open}<rect width="${W}" height="${H}" fill="#000"/>${body}</g>${ring}</svg>`;
+}
+
+// Singole immagini per l'export (hand: pivot a x = w/2, y = 4 + len)
+function handSvg(len, tail, w, kind, color, outline) {
+  const iw = kind === "second" ? 12 : 24, ih = len + tail + 8, px = iw / 2, py = 4 + len;
+  const shape = kind === "second"
+    ? `<rect x="${px - w / 2}" y="4" width="${w}" height="${len + tail}" fill="${color}"/>`
+    : `<polygon transform="translate(${px} ${py})" points="${handPoly(len, tail, w)}" ${outline ? `fill="none" stroke="${color}" stroke-width="1" stroke-linejoin="miter"` : `fill="${color}"`}/>`;
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${iw}" height="${ih}" viewBox="0 0 ${iw} ${ih}">${shape}</svg>`, w: iw, h: ih, px, py };
+}
+function exportParts(c) {
+  const cn = c.colorNormal, ca = c.colorAod, wsA = c.aodHands === "thin" ? 0.5 : 1, outA = c.aodHands === "outline";
+  const dm = iconDims(c);
+  const hour = handSvg(c.hourLen, c.hourTail, c.hourW, "hour", cn);
+  const minute = handSvg(c.minLen, c.minTail, c.minW, "minute", cn);
+  const second = handSvg(c.secLen, c.secTail, c.secW, "second", cn);
+  const hourA = handSvg(c.hourLen, c.hourTail, c.hourW * wsA, "hour", ca, outA);
+  const minuteA = handSvg(c.minLen, c.minTail, c.minW * wsA, "minute", ca, outA);
+  const center = col => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="${col}"/><circle cx="12" cy="12" r="4" fill="#000"/></svg>`, w: 24, h: 24 });
+  return {
+    "bg.png": { svg: svgFor(c, "bg", false), w: c.W, h: c.H },
+    "bg_aod.png": { svg: svgFor(c, "bg_aod", false), w: c.W, h: c.H },
+    "hour.png": hour, "minute.png": minute, "second.png": second,
+    "hour_aod.png": hourA, "minute_aod.png": minuteA,
+    "center.png": center(cn), "center_aod.png": center(ca),
+    ...iconParts(c, cn)
+  };
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const inputs = {};
+function buildControls() {
+  const root = $("controls");
+  for (const [title, items] of GROUPS) {
+    const fs = document.createElement("fieldset");
+    fs.innerHTML = `<legend>${title}</legend>`;
+    for (const [key, label, min, max, step] of items) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<label for="c-${key}">${label}</label><output id="o-${key}"></output><input type="range" id="c-${key}" min="${min}" max="${max}" step="${step}">`;
+      fs.appendChild(row);
+      inputs[key] = row.querySelector("input");
+      inputs[key].addEventListener("input", () => { cfg[key] = parseFloat(inputs[key].value); render(); });
+    }
+    if (title.startsWith("Testi")) {
+      for (const [key, label] of [["dateText", "Data di esempio"]]) {
+        const row = document.createElement("div");
+        row.className = "row text";
+        row.innerHTML = `<label for="c-${key}">${label}</label><input type="text" id="c-${key}">`;
+        fs.appendChild(row);
+        inputs[key] = row.querySelector("input");
+        inputs[key].addEventListener("input", () => { cfg[key] = inputs[key].value; render(); });
+      }
+    }
+    if (title === "Tacche") {
+      const row = document.createElement("div");
+      row.className = "check";
+      row.innerHTML = `<input type="checkbox" id="c-aodMinuteTicks"><label for="c-aodMinuteTicks">Mostra tacche minuti in AOD</label>`;
+      fs.appendChild(row);
+      inputs.aodMinuteTicks = row.querySelector("input");
+      inputs.aodMinuteTicks.addEventListener("change", () => { cfg.aodMinuteTicks = inputs.aodMinuteTicks.checked; render(); });
+    }
+    if (title === "Numeri") {
+      const row = document.createElement("div");
+      row.className = "check";
+      row.innerHTML = `<input type="checkbox" id="c-aodNumbers"><label for="c-aodNumbers">Mostra numeri in AOD</label>`;
+      fs.appendChild(row);
+      inputs.aodNumbers = row.querySelector("input");
+      inputs.aodNumbers.addEventListener("change", () => { cfg.aodNumbers = inputs.aodNumbers.checked; render(); });
+    }
+    root.appendChild(fs);
+  }
+  const rowFs = document.createElement("fieldset");
+  rowFs.innerHTML = `<legend>Riga in basso</legend>` + [1, 2, 3].map(i => `
+    <div class="slot"><label for="c-slot${i}">Dato ${i}</label>
+      <select id="c-slot${i}"><option value="none">Nessuno</option>${Object.entries(METRICS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("")}</select>
+      <input type="text" id="c-slot${i}Value" aria-label="Valore di esempio ${i}" inputmode="text"></div>`).join("") +
+    `<p class="note">Il valore è solo un esempio per l'anteprima: sull'orologio arriva dai sensori.</p>` +
+    `<div class="check"><input type="checkbox" id="c-editable"><label for="c-editable">Dati modificabili dall'orologio</label></div>` +
+    `<div class="radios" id="optBox"><span class="rl">Selezionabili dall'orologio</span>${Object.entries(METRICS).map(([k, m]) => `<label><input type="checkbox" data-opt="${k}"> ${m.label}</label>`).join("")}</div>`;
+  root.appendChild(rowFs);
+  [1, 2, 3].forEach(i => {
+    const sel = rowFs.querySelector("#c-slot" + i), val = rowFs.querySelector("#c-slot" + i + "Value");
+    inputs["slot" + i] = sel; inputs["slot" + i + "Value"] = val;
+    sel.addEventListener("change", () => {
+      cfg["slot" + i] = sel.value;
+      cfg["slot" + i + "Value"] = sel.value === "none" ? "" : METRICS[sel.value].sample;
+      val.value = cfg["slot" + i + "Value"]; render();
+    });
+    val.addEventListener("input", () => { cfg["slot" + i + "Value"] = val.value; render(); });
+  });
+  inputs.editable = rowFs.querySelector("#c-editable");
+  inputs.editable.addEventListener("change", () => { cfg.editable = inputs.editable.checked; render(); });
+  inputs.options = Array.from(rowFs.querySelectorAll("input[data-opt]"));
+  inputs.options.forEach(cb => cb.addEventListener("change", () => {
+    cfg.options = inputs.options.filter(x => x.checked).map(x => x.dataset.opt); render();
+  }));
+  const col = document.createElement("fieldset");
+  col.innerHTML = `<legend>Colori e AOD</legend>
+    <div class="row text"><label for="c-colorNormal">Colore normale</label><input type="color" id="c-colorNormal"></div>
+    <div class="row text"><label for="c-colorAod">Colore AOD</label><input type="color" id="c-colorAod"></div>
+    <p class="note">Grigio AOD predefinito #808080. Più scuro = meno consumo, ma meno leggibile.</p>
+    <div class="radios" role="radiogroup" aria-label="Lancette AOD">
+      <span class="rl">Lancette AOD</span>
+      <label><input type="radio" name="aodHands" value="normal"> Normali</label>
+      <label><input type="radio" name="aodHands" value="thin"> Sottili</label>
+      <label><input type="radio" name="aodHands" value="outline"> Solo bordi</label>
+    </div>
+    <div class="check"><input type="checkbox" id="c-aodOutlineTicks"><label for="c-aodOutlineTicks">AOD: tacche solo bordo</label></div>`;
+  root.appendChild(col);
+  for (const key of ["colorNormal", "colorAod"]) {
+    inputs[key] = col.querySelector("#c-" + key);
+    inputs[key].addEventListener("input", () => { cfg[key] = inputs[key].value; render(); });
+  }
+  inputs.aodOutlineTicks = col.querySelector("#c-aodOutlineTicks");
+  inputs.aodOutlineTicks.addEventListener("change", () => { cfg.aodOutlineTicks = inputs.aodOutlineTicks.checked; render(); });
+  inputs.aodHands = Array.from(col.querySelectorAll('input[name="aodHands"]'));
+  inputs.aodHands.forEach(r => r.addEventListener("change", () => { if (r.checked) { cfg.aodHands = r.value; render(); } }));
+}
+function syncInputs() {
+  for (const [key, el] of Object.entries(inputs)) {
+    if (key === "options") el.forEach(cb => { cb.checked = cfg.options.includes(cb.dataset.opt); });
+    else if (Array.isArray(el)) el.forEach(r => { r.checked = r.value === cfg[key]; });
+    else if (el.type === "checkbox") el.checked = !!cfg[key];
+    else el.value = cfg[key];
+  }
+}
+function render() {
+  $("screenN").innerHTML = svgFor(cfg, "normal", true);
+  $("screenA").innerHTML = svgFor(cfg, "aod", true);
+  for (const [, items] of GROUPS) for (const [key] of items) $("o-" + key).textContent = cfg[key];
+  const t = `${String(cfg.h || 12).padStart(2, "0")}:${String(cfg.m).padStart(2, "0")}`;
+  $("capN").textContent = `${t}:${String(cfg.s).padStart(2, "0")}`;
+  $("capA").textContent = t;
+  const out = {}; for (const k in DEFAULTS) out[k] = cfg[k];
+  $("json").value = JSON.stringify(out, null, 2);
+}
+function flash(t) { $("msg").textContent = t; setTimeout(() => { $("msg").textContent = ""; }, 2500); }
+
+$("copy").addEventListener("click", async () => {
+  const el = $("json");
+  try { await navigator.clipboard.writeText(el.value); flash("Configurazione copiata"); }
+  catch (e) { el.focus(); el.select(); flash("Seleziona e copia il testo qui sotto"); }
+});
+$("reset").addEventListener("click", () => { cfg = Object.assign({}, DEFAULTS); syncInputs(); render(); flash("Valori ripristinati"); });
+$("apply").addEventListener("click", () => {
+  try {
+    const p = JSON.parse($("json").value);
+    if (p.slot1 == null && p.battValue != null) Object.assign(p, { slot1: "battery", slot1Value: p.battValue, slot2: "steps", slot2Value: p.stepsValue ?? "", slot3: "none", slot3Value: "" });  // vecchio formato
+    if (p.battBottom == null && p.battY != null) p.battBottom = (p.H || 450) - p.battY;  // vecchio formato
+    if (p.aodHands == null && "aodThinHands" in p) p.aodHands = p.aodThinHands ? "thin" : "normal";  // vecchio formato
+    cfg = Object.assign({}, DEFAULTS, p); syncInputs(); render(); flash("JSON applicato");
+  } catch (e) { flash("JSON non valido"); }
+});
+let liveTimer = null;
+$("live").addEventListener("change", e => {
+  clearInterval(liveTimer);
+  if (e.target.checked) {
+    const tick = () => { const d = new Date(); cfg.h = d.getHours() % 12; cfg.m = d.getMinutes(); cfg.s = d.getSeconds(); syncInputs(); render(); };
+    tick(); liveTimer = setInterval(tick, 1000);
+  }
+});
+
+window.WATCH = { DEFAULTS, svgFor, exportParts, rowGeom, METRICS };
+buildControls(); syncInputs(); render();
+</script>

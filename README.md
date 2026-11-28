@@ -1,0 +1,144 @@
+# Elegant Black – Amazfit Active 2 Square watch face
+
+A clean analog watch face for the **Amazfit Active 2 Square** (Zepp OS): black background, white details,
+hour numerals, date and a configurable row of health data that the wearer can change **from the watch itself**.
+Everything is designed in a browser-based **editor** and built into a Zepp OS package by a **GitHub Actions workflow**.
+
+![Normal and AOD preview](docs/preview.png)
+
+> **Status:** the package builds (`zeus build` succeeds) and the editor works, but the watch face has **not been
+> tested on a real watch or in the Zepp simulator yet**. See [Known caveats](#known-caveats).
+
+## Features
+
+- Analog hands (hour, minute, seconds) with tick marks that follow the **rounded-rectangle shape of the display**,
+  down to the screen edge (390×450 px, 341 ppi, 86 px corner radius).
+- Big numerals on 12 / 3 / 6 / 9, smaller numerals on the other hours.
+- Date line (`SAT 28/11/26` style) and a row of up to **three data fields**, each with an icon.
+- **Editable data fields**: long-press the watch face, tap the pencil and pick another data type
+  (battery, steps, heart rate, calories, distance, stand hours, active minutes, PAI).
+- **Separate Always-On Display (AOD) layout** built to save battery: no seconds hand, no minute ticks, no numerals,
+  grey instead of white, optional thin or outlined hands and outlined ticks.
+- Colors, sizes, positions, hand shapes, icon size and spacing are all configurable in the editor.
+
+## How it works
+
+```
+designer/index.html      the editor (single HTML page, also published on GitHub Pages)
+designer/config.json     default configuration (what the editor starts with)
+tools/render_assets.js   renders every PNG from the configuration + writes watchface/config.js
+watchface/index.js       the watch face (Zepp OS watchface API: hmUI / hmSensor / timer)
+watchface/config.js      generated: positions, colors, data fields (do not edit by hand)
+assets/default/          generated PNGs (background, hands, icons, digit font, masks, previews)
+app.json                 Zepp OS manifest (editable watch face enabled)
+.github/workflows/       build.yml (build the .zab) and pages.yml (publish the editor)
+```
+
+The editor draws the face as SVG. `tools/render_assets.js` loads the same editor page in headless Chromium
+(Playwright), renders each part to PNG and generates `watchface/config.js`, so the editor preview and the
+watch face share one source of truth.
+
+## The editor
+
+Open the editor on GitHub Pages (enable it once: **Settings → Pages → Source: GitHub Actions**):
+
+`https://andreadegiovine.github.io/amazfit-active2-square-made_in_italy/`
+
+It shows the **normal** and **AOD** screens side by side and updates live while you move the sliders:
+
+| Group | What you can change |
+| --- | --- |
+| Display | edge margin, corner radius |
+| Ticks | length/width of the 12·3·6·9 ticks, the other hour ticks and the minute ticks |
+| Numerals | big/small size, distance from the ticks |
+| Hands | length, tail and width of hour/minute/seconds hands |
+| Texts | date and data-row size and position, icon height, spacing, reserved digits |
+| Data row | up to three fields, their default data type, and which types the wearer can pick |
+| Colors and AOD | normal and AOD color, AOD hands (normal / thin / outline only), outlined AOD ticks |
+| Preview time | the time shown in the preview (or the live time) |
+
+The **Copy configuration** button copies the whole configuration as JSON. You can paste JSON back in the text box
+and press **Apply**. The editor UI is currently in Italian.
+
+You can also run it locally: open `designer/index.html` in a browser.
+
+### Configuration keys
+
+All keys are optional; missing keys fall back to the defaults in `designer/config.json`.
+
+| Key | Meaning |
+| --- | --- |
+| `W`, `H`, `margin`, `corner` | display size, edge margin, corner radius (px) |
+| `tickMain`, `tickMainW` | length / width of the 12·3·6·9 ticks |
+| `tickHour`, `tickHourW` | length / width of the other hour ticks |
+| `tickMin`, `tickMinW` | length / width of the minute ticks |
+| `numBig`, `numSmall`, `numGap` | numeral sizes and gap from the ticks |
+| `hourLen/Tail/W`, `minLen/Tail/W`, `secLen/Tail/W` | hand length, tail and width |
+| `dateSize`, `dateY` | date text size and distance from the top (center line) |
+| `battSize`, `battBottom` | data-row text size and distance from the bottom (center line) |
+| `iconSize`, `rowGap`, `sepGap`, `valueDigits` | icon height, gap value→icon, gap between fields, digits reserved per value |
+| `slot1`…`slot3` | default data type of each field: `battery`, `steps`, `hr`, `cal`, `dist`, `stand`, `active`, `pai`, `none` |
+| `slot1Value`…`slot3Value` | sample values used only in the preview |
+| `editable`, `options` | allow changing fields on the watch, and the list of selectable types |
+| `colorNormal`, `colorAod` | normal and AOD colors (`#rrggbb`) |
+| `aodHands` | `normal`, `thin` or `outline` |
+| `aodOutlineTicks`, `aodMinuteTicks`, `aodNumbers` | outlined AOD ticks, minute ticks / numerals in AOD |
+| `dateText`, `h`, `m`, `s` | preview-only values |
+
+## Building the watch face
+
+### With GitHub Actions (no local setup)
+
+1. Open the editor, adjust the face and press **Copy configuration**.
+2. Go to **Actions → Build watch face → Run workflow** and paste the JSON into the `config` input.
+   Leave it **empty** to build with the default configuration (`designer/config.json`).
+3. When the run finishes, download the **`watchface-zab`** artifact: it contains the `.zab` package and the
+   `config.json` that was used.
+
+The workflow also runs on every push to `main` with the default configuration.
+
+### Locally
+
+Requirements: Node.js 22+.
+
+```bash
+npm install
+npx playwright install chromium     # once: used to render the PNG assets
+npm run assets                      # render assets from designer/config.json
+npx zeus build                      # create dist/*.zab
+```
+
+To render from another configuration: `node tools/render_assets.js my-config.json`.
+
+### Installing on the watch
+
+Use the Zepp OS developer tooling (the Zeus CLI `zeus preview` / `zeus dev`, with the Zepp app in developer mode).
+See the [Zepp OS documentation](https://docs.zepp.com/docs/watchface/watchface-quick-start/).
+Before publishing, replace the placeholder `appId` (`1000001`) in `app.json` with the id registered in the
+[Zepp developer console](https://console.zepp.com).
+
+## Battery notes (AMOLED)
+
+Black pixels are off, so power use follows how many bright pixels are lit and how bright they are:
+
+- Keep the background pure black (`#000000`) and use grey instead of white in AOD (default `#808080`).
+- Prefer thin or outlined hands and outlined ticks in AOD, no minute ticks, no seconds hand.
+- Data values use Zepp OS data bindings, so the system updates them without JavaScript polling; only the date text
+  is refreshed once a minute.
+
+## Known caveats
+
+This is untested on hardware. Things to verify on the first run:
+
+- `hmUI.edit_type.*` values for distance, stand, active minutes and PAI are inferred from the documentation example;
+  the code falls back to `hmUI.data_type.*`.
+- Edit mode: the order of masks, the selection frame, tip image and previews follow the official example and may need
+  adjustment.
+- The weekday uses `time.week` assuming `1 = Monday`.
+- The AOD show level is named `ONAL_AOD` in the documentation; the code also tries `ONLY_AOD`.
+- Display size, deviceSource ids (10223873 / 10223875 / 10223872) and API level come from the
+  [Zepp OS device list](https://docs.zepp.com/docs/reference/related-resources/device-list/).
+
+## Credits
+
+Built for the Amazfit Active 2 Square. Amazfit and Zepp are trademarks of Zepp Health; this project is not affiliated with them.

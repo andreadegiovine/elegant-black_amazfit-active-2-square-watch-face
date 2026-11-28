@@ -1,0 +1,63 @@
+name: Build watch face
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: 'Editor JSON (paste the output of "Copy configuration"). Leave empty to use designer/config.json.'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium (used to render the PNG assets)
+        run: npx playwright install --with-deps chromium
+
+      - name: Pick the configuration
+        env:
+          CONFIG_JSON: ${{ inputs.config }}
+        run: |
+          if [ -n "$(printf '%s' "$CONFIG_JSON" | tr -d '[:space:]')" ]; then
+            printf '%s' "$CONFIG_JSON" > "$RUNNER_TEMP/config.json"
+            node -e "const c=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/config.json','utf8')); if(typeof c!=='object'||c===null||Array.isArray(c)) throw new Error('config must be a JSON object'); console.log('Using the JSON supplied as input ('+Object.keys(c).length+' keys)')"
+            echo "CONFIG_FILE=$RUNNER_TEMP/config.json" >> "$GITHUB_ENV"
+          else
+            echo "No JSON supplied: using designer/config.json"
+            echo "CONFIG_FILE=designer/config.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Render assets from the configuration
+        run: node tools/render_assets.js "$CONFIG_FILE"
+
+      - name: Build the package
+        run: npx zeus build
+
+      - name: Collect output
+        run: |
+          mkdir -p out
+          cp dist/*.zab out/
+          cp "$CONFIG_FILE" out/config.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watchface-zab
+          path: out/
+          if-no-files-found: error
