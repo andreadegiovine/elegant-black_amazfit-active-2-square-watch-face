@@ -392,7 +392,9 @@ function handsSvg(c, withSeconds, color, ws, outline) {
   out += `<polygon transform="rotate(${ah})" points="${handPoly(c.hourLen, c.hourTail, c.hourW * ws)}" ${paint}/>`;
   out += `<polygon transform="rotate(${am})" points="${handPoly(c.minLen, c.minTail, c.minW * ws)}" ${paint}/>`;
   if (withSeconds) out += `<rect transform="rotate(${as})" x="${-c.secW / 2}" y="${-c.secLen}" width="${c.secW}" height="${c.secLen + c.secTail}" fill="${color}"/>`;
-  out += `<circle r="10" fill="${color}"/><circle r="4" fill="#000"/></g>`;
+  out += outline
+    ? `<circle r="9.5" fill="#000" stroke="${color}" stroke-width="1"/><circle r="4" fill="none" stroke="${color}" stroke-width="1"/></g>`
+    : `<circle r="10" fill="${color}"/><circle r="4" fill="#000"/></g>`;
   return out;
 }
 
@@ -434,13 +436,16 @@ function exportParts(c) {
   const second = handSvg(c.secLen, c.secTail, c.secW, "second", cn);
   const hourA = handSvg(c.hourLen, c.hourTail, c.hourW * wsA, "hour", ca, outA);
   const minuteA = handSvg(c.minLen, c.minTail, c.minW * wsA, "minute", ca, outA);
-  const center = col => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="${col}"/><circle cx="12" cy="12" r="4" fill="#000"/></svg>`, w: 24, h: 24 });
+  // hub: filled, or only outlines when the AOD hands are "outline"
+  const center = (col, outline) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">${outline
+    ? `<circle cx="12" cy="12" r="9.5" fill="#000" stroke="${col}" stroke-width="1"/><circle cx="12" cy="12" r="4" fill="none" stroke="${col}" stroke-width="1"/>`
+    : `<circle cx="12" cy="12" r="10" fill="${col}"/><circle cx="12" cy="12" r="4" fill="#000"/>`}</svg>`, w: 24, h: 24 });
   return {
     "bg.png": { svg: svgFor(c, "bg", false), w: c.W, h: c.H },
     ...aodTickParts(c),
     "hour.png": hour, "minute.png": minute, "second.png": second,
     "hour_aod.png": hourA, "minute_aod.png": minuteA,
-    "center.png": center(cn), "center_aod.png": center(ca),
+    "center.png": center(cn, false), "center_aod.png": center(ca, outA),
     ...iconParts(c, cn)
   };
 }
