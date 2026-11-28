@@ -34,12 +34,39 @@ const pad = (n) => String(n).padStart(2, '0')
 
 const FONT_ARRAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => img(`font_${n}.png`))
 
+// Always-On Display: only ticks and hour/minute hands.
+// Created with the AOD show level in every build; when the system builds the face directly in AOD
+// (hmSetting.getScreenType() === AOD, as in the official editable-pointer example) only these are created.
+function buildAod() {
+  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg_aod.png'), show_level: LV_AOD })
+  hmUI.createWidget(hmUI.widget.TIME_POINTER, {
+    hour_centerX: CX, hour_centerY: CY,
+    hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
+    minute_centerX: CX, minute_centerY: CY,
+    minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: img('minute_aod.png'),
+    show_level: LV_AOD
+  })
+  hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center_aod.png'), show_level: LV_AOD })
+}
+
+function isAodScreen() {
+  try {
+    return typeof hmSetting !== 'undefined' && hmSetting.getScreenType() === hmSetting.screen_type.AOD
+  } catch (e) {
+    return false
+  }
+}
+
 WatchFace({
   build() {
     console.log('elegant-black: build start')
+    if (isAodScreen()) {
+      console.log('elegant-black: AOD build')
+      buildAod()
+      return
+    }
     // Sfondo: con numeri in modalità normale, solo tacche in AOD
     hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg.png'), show_level: LV_NORMAL | LV_EDIT })
-    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg_aod.png'), show_level: LV_AOD })
 
     // Data
     const time = hmSensor.createSensor(hmSensor.id.TIME)
@@ -116,18 +143,9 @@ WatchFace({
       show_level: LV_NORMAL
     })
 
-    // Lancette AOD (solo ore e minuti)
-    hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-      hour_centerX: CX, hour_centerY: CY,
-      hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
-      minute_centerX: CX, minute_centerY: CY,
-      minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: img('minute_aod.png'),
-      show_level: LV_AOD
-    })
-
     // Perno centrale
     hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center.png'), show_level: LV_NORMAL })
-    hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center_aod.png'), show_level: LV_AOD })
+    buildAod()
     console.log('elegant-black: build done')
   },
   onInit() {
