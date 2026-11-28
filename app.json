@@ -1,8 +1,8 @@
 {
   "configVersion": "v3",
   "app": {
-    "appId": 1042317,
-    "appName": "Elegant Black Test",
+    "appId": 1042319,
+    "appName": "Elegant Black NewAPI",
     "appType": "watchface",
     "version": {
       "code": 1,
