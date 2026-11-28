@@ -56,6 +56,7 @@ It shows the **normal** and **AOD** screens side by side and updates live while 
 | Texts | date and data-row size and position, icon height, spacing, reserved digits |
 | Data row | up to three fields, their default data type, and which types the wearer can pick |
 | Colors and AOD | normal and AOD color, AOD hands (normal / thin / outline only), outlined AOD ticks |
+| Edit mode | how much the face is dimmed behind the data fields while editing on the watch |
 | Preview time | the time shown in the preview (or the live time) |
 
 The **Copy configuration** button copies the whole configuration as JSON. You can paste JSON back in the text box
@@ -84,6 +85,7 @@ All keys are optional; missing keys fall back to the defaults in `designer/confi
 | `colorNormal`, `colorAod` | normal and AOD colors (`#rrggbb`) |
 | `aodHands` | `normal`, `thin` or `outline` |
 | `aodOutlineTicks`, `aodMinuteTicks`, `aodNumbers` | outlined AOD ticks, minute ticks / numerals in AOD |
+| `editMask`, `editFgMask` | opacity (0–1) of the two black masks shown in edit mode (official example: 1 and 0.7) |
 | `dateText`, `h`, `m`, `s` | preview-only values |
 
 ## Building the watch face

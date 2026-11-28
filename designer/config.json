@@ -55,5 +55,7 @@
     "stand",
     "active",
     "pai"
-  ]
+  ],
+  "editMask": 0.3,
+  "editFgMask": 0.7
 }

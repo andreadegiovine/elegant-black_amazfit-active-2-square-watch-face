@@ -155,7 +155,9 @@ const DEFAULTS = {
     "stand",
     "active",
     "pai"
-  ]
+  ],
+  "editMask": 0.3,
+  "editFgMask": 0.7
 };
 const GROUPS = [
   ["Display", [
@@ -191,6 +193,9 @@ const GROUPS = [
     ["rowGap", "Spazio tra icone e numeri", 0, 20, 1],
     ["sepGap", "Spazio tra i dati", 0, 40, 1],
     ["valueDigits", "Cifre riservate ai valori", 2, 6, 1]]],
+  ["Modalità modifica", [
+    ["editMask", "Oscuramento del quadrante", 0, 1, 0.05],
+    ["editFgMask", "Oscuramento in primo piano", 0, 1, 0.05]]],
   ["Ora di anteprima", [
     ["h", "Ore", 0, 11, 1],
     ["m", "Minuti", 0, 59, 1],
@@ -350,8 +355,8 @@ function iconParts(c, color) {
   }
   out["font_dot.png"] = svgWrap(g.dotW, g.digitH, `<text x="${g.dotW / 2}" y="${f((g.digitH + g.sz * 0.716) / 2)}" text-anchor="middle" font-family='${FONT}' font-size="${g.sz}" fill="${color}">.</text>`);
   // maschere e cornice di selezione per la modalità modifica
-  out["mask100.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000"/>`);
-  out["mask70.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="0.7"/>`);
+  out["mask100.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="${c.editMask}"/>`);
+  out["mask70.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="${c.editFgMask}"/>`);
   out["tip.png"] = svgWrap(120, 32, `<rect x="0.5" y="0.5" width="119" height="31" rx="16" fill="#1c1c1c" stroke="#fff" stroke-opacity="0.5"/>`);
   out["select.png"] = svgWrap(g.zw, g.zh, `<rect x="1" y="1" width="${g.zw - 2}" height="${g.zh - 2}" rx="8" fill="none" stroke="#fff" stroke-width="2"/>`);
   return out;
