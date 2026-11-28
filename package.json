@@ -5,7 +5,8 @@
   "description": "Elegant Black analog watch face for the Amazfit Active 2 Square (Zepp OS), with a browser-based editor",
   "scripts": {
     "assets": "node tools/render_assets.js designer/config.json",
-    "build": "npm run assets && zeus build"
+    "build": "npm run assets && zeus build",
+    "preview": "npm run assets && zeus preview"
   },
   "devDependencies": {
     "@zeppos/zeus-cli": "^1.10.3",

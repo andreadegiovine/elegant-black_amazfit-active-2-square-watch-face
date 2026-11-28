@@ -110,12 +110,53 @@ npx zeus build                      # create dist/*.zab
 
 To render from another configuration: `node tools/render_assets.js my-config.json`.
 
-### Installing on the watch
+The built `.zab` package is what you submit to the Zepp developer console. To try the face on your own watch, follow
+[Install on your watch](#install-on-your-watch).
 
-Use the Zepp OS developer tooling (the Zeus CLI `zeus preview` / `zeus dev`, with the Zepp app in developer mode).
-See the [Zepp OS documentation](https://docs.zepp.com/docs/watchface/watchface-quick-start/).
-Before publishing, replace the placeholder `appId` (`1000001`) in `app.json` with the id registered in the
-[Zepp developer console](https://console.zepp.com).
+## Install on your watch
+
+Zepp OS has no documented way to side-load a downloaded `.zab` file. The official way to put your own watch face on
+your own watch is the **developer preview**: Zeus builds the project, shows a QR code, and the Zepp app installs it.
+You need a computer with Node.js 22+ and Git, a phone with the Zepp app, and your watch paired to it.
+
+1. **Pair the watch** with the Zepp app on your phone (register a Zepp account if you do not have one).
+2. **Enable Developer Mode in the Zepp app:** open **Profile → Settings → About** and tap the Zepp icon 7 times in a
+   row until a pop-up appears. A **Developer Mode** entry then shows up in the app; the scan function lives under
+   **Profile → your watch → scroll to the bottom → Developer Mode**.
+3. **Get the project and install the tools:**
+   ```bash
+   git clone https://github.com/andreadegiovine/elegant-black_amazfit-active-2-square-watch-face.git
+   cd elegant-black_amazfit-active-2-square-watch-face
+   npm install
+   npx playwright install chromium
+   ```
+4. **(Optional) Customize it.** Design your face in the [editor](#the-editor), press **Copy configuration**, save the
+   JSON as `my-config.json` and run `node tools/render_assets.js my-config.json`. Skip this step to use the defaults.
+5. **Log in to Zeus** with your Zepp developer account (the same Zepp account works):
+   ```bash
+   npx zeus login
+   ```
+6. **Generate the QR code:**
+   ```bash
+   npx zeus preview
+   ```
+   Pick the target that matches the Active 2 Square (390×450). Wait until the QR code is printed in the terminal.
+7. **Scan it** with the **Developer Mode** scan function of the Zepp app. The watch face is installed on the watch.
+8. **Select it** from the watch face list on the watch. Long-press the face and tap the pencil to change the data
+   fields, and enable **Always-On Display** in the watch display settings to see the AOD layout.
+
+Tips:
+
+- To iterate quickly, change the configuration and repeat steps 4, 6 and 7. `npx zeus dev` previews in the Zepp OS
+  simulator instead of a real watch (see the
+  [simulator guide](https://docs.zepp.com/docs/guides/quick-start/simulator-dev/)); it cannot show the on-watch
+  edit mode exactly as the device does.
+- If your watch is not listed as a target or the QR code installs nothing, check the `deviceSource` values in
+  `app.json` against the [Zepp OS device list](https://docs.zepp.com/docs/reference/related-resources/device-list/).
+- Before publishing on the Zepp store, replace the placeholder `appId` (`1000001`) in `app.json` with the id registered in the
+  [Zepp developer console](https://console.zepp.com), then upload the `.zab` produced by the build workflow.
+- References: [Zeus CLI](https://docs.zepp.com/docs/guides/tools/cli/) and
+  [Preview on a watch](https://docs.zepp.com/docs/guides/quick-start/preview/).
 
 ## Battery notes (AMOLED)
 
