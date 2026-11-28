@@ -92,6 +92,68 @@ export const CFG = {
       "h": 22
     }
   },
+  "aodTicks": [
+    {
+      "src": "images/aod_tick_0.png",
+      "x": 189,
+      "y": 0
+    },
+    {
+      "src": "images/aod_tick_1.png",
+      "x": 307,
+      "y": 0
+    },
+    {
+      "src": "images/aod_tick_2.png",
+      "x": 364,
+      "y": 106
+    },
+    {
+      "src": "images/aod_tick_3.png",
+      "x": 354,
+      "y": 219
+    },
+    {
+      "src": "images/aod_tick_4.png",
+      "x": 364,
+      "y": 320
+    },
+    {
+      "src": "images/aod_tick_5.png",
+      "x": 307,
+      "y": 423
+    },
+    {
+      "src": "images/aod_tick_6.png",
+      "x": 189,
+      "y": 414
+    },
+    {
+      "src": "images/aod_tick_7.png",
+      "x": 60,
+      "y": 423
+    },
+    {
+      "src": "images/aod_tick_8.png",
+      "x": 0,
+      "y": 320
+    },
+    {
+      "src": "images/aod_tick_9.png",
+      "x": 0,
+      "y": 219
+    },
+    {
+      "src": "images/aod_tick_10.png",
+      "x": 0,
+      "y": 106
+    },
+    {
+      "src": "images/aod_tick_11.png",
+      "x": 60,
+      "y": 0
+    }
+  ],
   "pivots": {
     "hour": {
       "x": 12,

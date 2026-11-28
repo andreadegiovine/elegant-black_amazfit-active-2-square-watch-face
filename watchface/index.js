@@ -3,7 +3,7 @@
 // Posizioni, colori e dati arrivano da config.js, generato dal designer (tools/render_assets.js).
 import { CFG } from './config'
 
-const { W, H, img: IMG, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
+const { aodTicks, W, H, img: IMG, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
 const CX = W / 2
 const CY = H / 2
 const img = (n) => `${IMG}/${n}`
@@ -38,7 +38,7 @@ const FONT_ARRAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => img(`font_${n}.png`
 // Created with the AOD show level in every build; when the system builds the face directly in AOD
 // (hmSetting.getScreenType() === AOD, as in the official editable-pointer example) only these are created.
 function buildAod() {
-  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg_aod.png'), show_level: LV_AOD })
+  aodTicks.forEach((t) => hmUI.createWidget(hmUI.widget.IMG, { x: t.x, y: t.y, src: t.src, show_level: LV_AOD }))
   hmUI.createWidget(hmUI.widget.TIME_POINTER, {
     hour_centerX: CX, hour_centerY: CY,
     hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
@@ -151,6 +151,23 @@ WatchFace({
     // Perno centrale
     hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center.png'), show_level: LV_NORMAL })
     buildAod()
+
+    // TEMPORARY diagnostics: shows how this watch names the display levels (to fix the AOD)
+    let diag = ''
+    try {
+      diag = 'SL ' + JSON.stringify(hmUI.show_level) +
+        ' ST ' + (typeof hmSetting !== 'undefined' ? hmSetting.getScreenType() + ' ' + JSON.stringify(hmSetting.screen_type) : 'n/a')
+    } catch (e) {
+      diag = 'ERR ' + e
+    }
+    hmUI.createWidget(hmUI.widget.TEXT, {
+      x: 20, y: CY + 30, w: W - 40, h: 70,
+      color: 0xffff00, text_size: 16,
+      align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V,
+      text_style: hmUI.text_style.WRAP !== undefined ? hmUI.text_style.WRAP : hmUI.text_style.NONE,
+      text: diag,
+      show_level: LV_NORMAL
+    })
     console.log('elegant-black: build done')
   },
   onInit() {
