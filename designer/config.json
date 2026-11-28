@@ -45,7 +45,7 @@
   "aodHands": "outline",
   "aodOutlineTicks": true,
   "valueDigits": 5,
-  "editable": true,
+  "editable": false,
   "options": [
     "battery",
     "steps",

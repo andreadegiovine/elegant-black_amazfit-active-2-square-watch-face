@@ -6,7 +6,7 @@ export const CFG = {
   "color": 16777215,
   "dateSize": 26,
   "dateY": 115,
-  "editable": true,
+  "editable": false,
   "rowY": 335,
   "rowGap": 6,
   "valueWidth": 70,
@@ -15,13 +15,13 @@ export const CFG = {
     "h": 21
   },
   "zone": {
-    "w": 97,
+    "w": 91,
     "h": 30
   },
   "zones": [
     {
       "n": 1,
-      "x": 86,
+      "x": 92,
       "y": 320,
       "def": "battery"
     },
@@ -32,16 +32,7 @@ export const CFG = {
       "def": "steps"
     }
   ],
-  "options": [
-    "battery",
-    "steps",
-    "hr",
-    "cal",
-    "dist",
-    "stand",
-    "active",
-    "pai"
-  ],
+  "options": [],
   "icons": {
     "battery": {
       "src": "images/icon_battery.png",
@@ -53,42 +44,6 @@ export const CFG = {
       "src": "images/icon_steps.png",
       "preview": "images/preview_steps.png",
       "w": 15,
-      "h": 22
-    },
-    "hr": {
-      "src": "images/icon_hr.png",
-      "preview": "images/preview_hr.png",
-      "w": 21,
-      "h": 22
-    },
-    "cal": {
-      "src": "images/icon_cal.png",
-      "preview": "images/preview_cal.png",
-      "w": 15,
-      "h": 22
-    },
-    "dist": {
-      "src": "images/icon_dist.png",
-      "preview": "images/preview_dist.png",
-      "w": 15,
-      "h": 22
-    },
-    "stand": {
-      "src": "images/icon_stand.png",
-      "preview": "images/preview_stand.png",
-      "w": 12,
-      "h": 22
-    },
-    "active": {
-      "src": "images/icon_active.png",
-      "preview": "images/preview_active.png",
-      "w": 14,
-      "h": 22
-    },
-    "pai": {
-      "src": "images/icon_pai.png",
-      "preview": "images/preview_pai.png",
-      "w": 21,
       "h": 22
     }
   },

@@ -1,7 +1,7 @@
 {
   "configVersion": "v3",
   "app": {
-    "appId": 1042320,
+    "appId": 1042321,
     "appName": "Elegant Black",
     "appType": "watchface",
     "version": {
@@ -26,7 +26,7 @@
         "watchface": {
           "path": "watchface/index",
           "main": 1,
-          "editable": 1,
+          "editable": 0,
           "lockscreen": 0
         }
       },
