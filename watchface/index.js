@@ -60,6 +60,11 @@ function isAodScreen() {
 WatchFace({
   build() {
     console.log('elegant-black: build start')
+    try {
+      console.log('elegant-black: show_level ' + JSON.stringify(hmUI.show_level) + ' screen ' + (typeof hmSetting !== 'undefined' ? hmSetting.getScreenType() + ' ' + JSON.stringify(hmSetting.screen_type) : 'n/a'))
+    } catch (e) {
+      console.log('elegant-black: debug error ' + e)
+    }
     if (isAodScreen()) {
       console.log('elegant-black: AOD build')
       buildAod()
@@ -110,7 +115,7 @@ WatchFace({
           edit_id: 101 + i,
           x: z.x, y: z.y, w: zone.w, h: zone.h,
           select_image: img('select.png'),
-          un_select_image: img('select.png'),
+          un_select_image: img('unselect.png'),
           default_type: editTypeOf(z.def),
           optional_types: options.map((o) => ({ type: editTypeOf(o), preview: icons[o].preview })),
           count: options.length,

@@ -156,8 +156,8 @@ const DEFAULTS = {
     "active",
     "pai"
   ],
-  "editMask": 0.3,
-  "editFgMask": 0.7
+  "editMask": 0.6,
+  "editFgMask": 0.5
 };
 const GROUPS = [
   ["Display", [
@@ -345,7 +345,7 @@ function iconParts(c, color) {
     const { w, h } = g.d[id];
     out[`icon_${id}.png`] = svgWrap(w, h, iconInner(id, w, h, color));
     // anteprima mostrata nella schermata di modifica dell'orologio
-    out[`preview_${id}.png`] = svgWrap(g.zw, g.zh, `<rect width="${g.zw}" height="${g.zh}" fill="#000"/>` +
+    out[`preview_${id}.png`] = svgWrap(g.zw, g.zh, `<rect x="1" y="1" width="${g.zw - 2}" height="${g.zh - 2}" rx="8" fill="#000" fill-opacity="0.6"/>` +
       `<text x="${g.vw}" y="${f(g.zh / 2 + g.sz * 0.358)}" text-anchor="end" font-family='${FONT}' font-size="${g.sz}" fill="${color}">${METRICS[id].sample}</text>` +
       `<g transform="translate(${g.vw + c.rowGap} ${f(g.zh / 2 - g.d[id].h / 2)})">${iconInner(id, g.d[id].w, h, color)}</g>`);
   }
@@ -357,8 +357,11 @@ function iconParts(c, color) {
   // maschere e cornice di selezione per la modalità modifica
   out["mask100.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="${c.editMask}"/>`);
   out["mask70.png"] = svgWrap(c.W, c.H, `<rect width="${c.W}" height="${c.H}" fill="#000" fill-opacity="${c.editFgMask}"/>`);
-  out["tip.png"] = svgWrap(120, 32, `<rect x="0.5" y="0.5" width="119" height="31" rx="16" fill="#1c1c1c" stroke="#fff" stroke-opacity="0.5"/>`);
-  out["select.png"] = svgWrap(g.zw, g.zh, `<rect x="1" y="1" width="${g.zw - 2}" height="${g.zh - 2}" rx="8" fill="none" stroke="#fff" stroke-width="2"/>`);
+  // mid-grey tip: readable whether the system draws the tip text in black or white
+  out["tip.png"] = svgWrap(120, 32, `<rect width="120" height="32" rx="16" fill="#8a8a8a"/>`);
+  // selected field: bright filled frame; other fields: thin grey frame
+  out["select.png"] = svgWrap(g.zw, g.zh, `<rect x="1.5" y="1.5" width="${g.zw - 3}" height="${g.zh - 3}" rx="8" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-width="3"/>`);
+  out["unselect.png"] = svgWrap(g.zw, g.zh, `<rect x="1" y="1" width="${g.zw - 2}" height="${g.zh - 2}" rx="8" fill="#fff" fill-opacity="0.06" stroke="#9a9a9a" stroke-width="2"/>`);
   return out;
 }
 
