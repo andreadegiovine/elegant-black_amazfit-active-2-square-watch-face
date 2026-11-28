@@ -152,30 +152,6 @@ WatchFace({
     hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center.png'), show_level: LV_NORMAL })
     buildAod()
 
-    // TEMPORARY diagnostics: shows how this watch names the display levels (to fix the AOD)
-    // native objects do not stringify: read each candidate name one by one
-    const show = (obj, names) => names.map((n) => {
-      let v
-      try { v = obj ? obj[n] : undefined } catch (e) { v = 'err' }
-      return n + '=' + String(v)
-    }).join(' ')
-    let diag = ''
-    try {
-      diag = 'SL ' + show(hmUI.show_level, ['ONLY_NORMAL', 'ONAL_NORML', 'ONAL_AOD', 'ONLY_AOD', 'ONLY_EDIT', 'ALL']) +
-        ' | ST ' + (typeof hmSetting !== 'undefined'
-          ? hmSetting.getScreenType() + ' ' + show(hmSetting.screen_type, ['NORMAL', 'AOD', 'WATCHFACE', 'SETTINGS', 'APP'])
-          : 'n/a')
-    } catch (e) {
-      diag = 'ERR ' + e
-    }
-    hmUI.createWidget(hmUI.widget.TEXT, {
-      x: 20, y: CY + 30, w: W - 40, h: 110,
-      color: 0xffff00, text_size: 16,
-      align_h: hmUI.align.CENTER_H, align_v: hmUI.align.CENTER_V,
-      text_style: hmUI.text_style.WRAP !== undefined ? hmUI.text_style.WRAP : hmUI.text_style.NONE,
-      text: diag,
-      show_level: LV_NORMAL
-    })
     console.log('elegant-black: build done')
   },
   onInit() {

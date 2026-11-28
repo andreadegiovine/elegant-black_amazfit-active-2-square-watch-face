@@ -170,7 +170,8 @@ This is untested on hardware. Things to verify on the first run:
 - Edit mode: the order of masks, the selection frame, tip image and previews follow the official example and may need
   adjustment.
 - The weekday uses `time.week` assuming `1 = Monday`.
-- The AOD show level is named `ONAL_AOD` in the documentation; the code also tries `ONLY_AOD`.
+- AOD: the watch face declares `"lockscreen": 1` in `app.json` (as the official template does), otherwise the watch uses a
+  system AOD. On the Active 2 Square `hmUI.show_level.ONAL_AOD` and `ONLY_AOD` are both `2`.
 - Display size, deviceSource ids (10223873 / 10223875 / 10223872) and API level come from the
   [Zepp OS device list](https://docs.zepp.com/docs/reference/related-resources/device-list/).
 
