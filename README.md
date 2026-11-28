@@ -42,7 +42,7 @@ watch face share one source of truth.
 
 Open the editor on GitHub Pages (enable it once: **Settings → Pages → Source: GitHub Actions**):
 
-`https://andreadegiovine.github.io/amazfit-active2-square-made_in_italy/`
+`https://andreadegiovine.github.io/elegant-black_amazfit-active-2-square-watch-face/`
 
 It shows the **normal** and **AOD** screens side by side and updates live while you move the sliders:
 
