@@ -141,7 +141,7 @@ Tips:
   edit mode exactly as the device does.
 - If your watch is not listed as a target or the QR code installs nothing, check the `deviceSource` values in
   `app.json` against the [Zepp OS device list](https://docs.zepp.com/docs/reference/related-resources/device-list/).
-- Before publishing on the Zepp store, replace the placeholder `appId` (`1000001`) in `app.json` with the id registered in the
+- Before publishing on the Zepp store, replace the test `appId` (`1042320`) in `app.json` with the id registered in the
   [Zepp developer console](https://console.zepp.com), then upload the `.zab` produced by `npx zeus build`.
 - **Black screen or the face does not appear?** Read the watch logs with the Developer Bridge: in the Zepp app open
   Developer Mode, tap **+ → Bridge**; on the computer run `npx zeus bridge`, then `connect` and `install`. The watch
