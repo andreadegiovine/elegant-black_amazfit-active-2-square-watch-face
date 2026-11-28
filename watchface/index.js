@@ -3,9 +3,10 @@
 // Posizioni, colori e dati arrivano da config.js, generato dal designer (tools/render_assets.js).
 import { CFG } from './config'
 
-const { W, H, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
+const { W, H, img: IMG, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
 const CX = W / 2
 const CY = H / 2
+const img = (n) => `${IMG}/${n}`
 const TEXT_H = 40
 const TEXT_W = 260
 
@@ -31,13 +32,14 @@ const LV_EDIT = hmUI.show_level.ONLY_EDIT
 const DAYS = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'] // time.week: 1 = lunedì (da verificare)
 const pad = (n) => String(n).padStart(2, '0')
 
-const FONT_ARRAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `font_${n}.png`)
+const FONT_ARRAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => img(`font_${n}.png`))
 
 WatchFace({
   build() {
+    console.log('elegant-black: build start')
     // Sfondo: con numeri in modalità normale, solo tacche in AOD
-    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: 'bg.png', show_level: LV_NORMAL | LV_EDIT })
-    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: 'bg_aod.png', show_level: LV_AOD })
+    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg.png'), show_level: LV_NORMAL | LV_EDIT })
+    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: W, h: H, src: img('bg_aod.png'), show_level: LV_AOD })
 
     // Data
     const time = hmSensor.createSensor(hmSensor.id.TIME)
@@ -62,7 +64,7 @@ WatchFace({
         x: z.x, y: Math.round(rowY - digit.h / 2), w: valueWidth, h: digit.h,
         type: dataTypeOf(id),
         font_array: FONT_ARRAY,
-        dot_image: 'font_dot.png',
+        dot_image: img('font_dot.png'),
         h_space: 0,
         align_h: hmUI.align.RIGHT,
         show_level: LV_NORMAL
@@ -80,12 +82,12 @@ WatchFace({
         const group = hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP, {
           edit_id: 101 + i,
           x: z.x, y: z.y, w: zone.w, h: zone.h,
-          select_image: 'select.png',
-          un_select_image: 'select.png',
+          select_image: img('select.png'),
+          un_select_image: img('select.png'),
           default_type: editTypeOf(z.def),
           optional_types: options.map((o) => ({ type: editTypeOf(o), preview: icons[o].preview })),
           count: options.length,
-          tips_BG: 'tip.png',
+          tips_BG: img('tip.png'),
           tips_x: zone.w / 2 - 60,
           tips_y: -50,
           tips_width: 120,
@@ -99,34 +101,37 @@ WatchFace({
 
     // Maschere della modalità modifica (come da esempio nella documentazione)
     if (CFG.editable && options.length) {
-      hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_MASK, { x: 0, y: 0, w: W, h: H, src: 'mask100.png', show_level: LV_EDIT })
-      hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_FG_MASK, { x: 0, y: 0, w: W, h: H, src: 'mask70.png', show_level: LV_EDIT })
+      hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_MASK, { x: 0, y: 0, w: W, h: H, src: img('mask100.png'), show_level: LV_EDIT })
+      hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_FG_MASK, { x: 0, y: 0, w: W, h: H, src: img('mask70.png'), show_level: LV_EDIT })
     }
 
     // Lancette modalità normale (con secondi)
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
       hour_centerX: CX, hour_centerY: CY,
-      hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: 'hour.png',
+      hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour.png'),
       minute_centerX: CX, minute_centerY: CY,
-      minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: 'minute.png',
+      minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: img('minute.png'),
       second_centerX: CX, second_centerY: CY,
-      second_posX: pivots.second.x, second_posY: pivots.second.y, second_path: 'second.png',
+      second_posX: pivots.second.x, second_posY: pivots.second.y, second_path: img('second.png'),
       show_level: LV_NORMAL
     })
 
     // Lancette AOD (solo ore e minuti)
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
       hour_centerX: CX, hour_centerY: CY,
-      hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: 'hour_aod.png',
+      hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
       minute_centerX: CX, minute_centerY: CY,
-      minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: 'minute_aod.png',
+      minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: img('minute_aod.png'),
       show_level: LV_AOD
     })
 
     // Perno centrale
-    hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: 'center.png', show_level: LV_NORMAL })
-    hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: 'center_aod.png', show_level: LV_AOD })
+    hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center.png'), show_level: LV_NORMAL })
+    hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center_aod.png'), show_level: LV_AOD })
+    console.log('elegant-black: build done')
   },
-  onInit() {},
+  onInit() {
+    console.log('elegant-black: init')
+  },
   onDestroy() {}
 })

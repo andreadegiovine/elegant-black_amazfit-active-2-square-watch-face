@@ -2,12 +2,13 @@
 
 A clean analog watch face for the **Amazfit Active 2 Square** (Zepp OS): black background, white details,
 hour numerals, date and a configurable row of health data that the wearer can change **from the watch itself**.
-Everything is designed in a browser-based **editor** and built into a Zepp OS package by a **GitHub Actions workflow**.
+Everything is designed in a browser-based **editor**; a small script turns the design into the images and settings of the watch face.
 
 ![Normal and AOD preview](docs/preview.png)
 
-> **Status:** the package builds (`zeus build` succeeds) and the editor works, but the watch face has **not been
-> tested on a real watch or in the Zepp simulator yet**. See [Known caveats](#known-caveats).
+> **Status:** work in progress. The package builds and installs, but earlier versions showed a black screen on the
+> watch; the project now follows the structure of the official Zeus watch face template and still needs to be
+> confirmed on a real watch. See [Known caveats](#known-caveats).
 
 ## Features
 
@@ -29,9 +30,9 @@ designer/config.json     default configuration (what the editor starts with)
 tools/render_assets.js   renders every PNG from the configuration + writes watchface/config.js
 watchface/index.js       the watch face (Zepp OS watchface API: hmUI / hmSensor / timer)
 watchface/config.js      generated: positions, colors, data fields (do not edit by hand)
-assets/default/          generated PNGs (background, hands, icons, digit font, masks, previews)
+assets/active2-square/images/  generated RGBA PNGs (background, hands, icons, digit font, masks, previews, preview.png)
 app.json                 Zepp OS manifest (editable watch face enabled)
-.github/workflows/       build.yml (build the .zab) and pages.yml (publish the editor)
+.github/workflows/       pages.yml (publish the editor on GitHub Pages)
 ```
 
 The editor draws the face as SVG. `tools/render_assets.js` loads the same editor page in headless Chromium
@@ -87,17 +88,6 @@ All keys are optional; missing keys fall back to the defaults in `designer/confi
 
 ## Building the watch face
 
-### With GitHub Actions (no local setup)
-
-1. Open the editor, adjust the face and press **Copy configuration**.
-2. Go to **Actions → Build watch face → Run workflow** and paste the JSON into the `config` input.
-   Leave it **empty** to build with the default configuration (`designer/config.json`).
-3. When the run finishes, download the **`watchface-zab`** artifact: it contains the `.zab` package and the
-   `config.json` that was used.
-
-The workflow also runs on every push to `main` with the default configuration.
-
-### Locally
 
 Requirements: Node.js 22+.
 
@@ -110,13 +100,11 @@ npx zeus build                      # create dist/*.zab
 
 To render from another configuration: `node tools/render_assets.js my-config.json`.
 
-The built `.zab` package is what you submit to the Zepp developer console. To try the face on your own watch, follow
-[Install on your watch](#install-on-your-watch).
+To try the face on your own watch, follow [Install on your watch](#install-on-your-watch).
 
 ## Install on your watch
 
-Zepp OS has no documented way to side-load a downloaded `.zab` file. The official way to put your own watch face on
-your own watch is the **developer preview**: Zeus builds the project, shows a QR code, and the Zepp app installs it.
+The official way to put your own watch face on your own watch is the **developer preview**: Zeus builds the project, shows a QR code, and the Zepp app installs it.
 You need a computer with Node.js 22+ and Git, a phone with the Zepp app, and your watch paired to it.
 
 1. **Pair the watch** with the Zepp app on your phone (register a Zepp account if you do not have one).
@@ -154,7 +142,11 @@ Tips:
 - If your watch is not listed as a target or the QR code installs nothing, check the `deviceSource` values in
   `app.json` against the [Zepp OS device list](https://docs.zepp.com/docs/reference/related-resources/device-list/).
 - Before publishing on the Zepp store, replace the placeholder `appId` (`1000001`) in `app.json` with the id registered in the
-  [Zepp developer console](https://console.zepp.com), then upload the `.zab` produced by the build workflow.
+  [Zepp developer console](https://console.zepp.com), then upload the `.zab` produced by `npx zeus build`.
+- **Black screen or the face does not appear?** Read the watch logs with the Developer Bridge: in the Zepp app open
+  Developer Mode, tap **+ → Bridge**; on the computer run `npx zeus bridge`, then `connect` and `install`. The watch
+  logs and errors are printed in the terminal (the face logs `elegant-black: build start` / `build done`).
+  See [Developer Bridge Mode](https://docs.zepp.com/docs/guides/faq/developer-bridge-mode/).
 - References: [Zeus CLI](https://docs.zepp.com/docs/guides/tools/cli/) and
   [Preview on a watch](https://docs.zepp.com/docs/guides/quick-start/preview/).
 
