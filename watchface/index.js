@@ -34,19 +34,22 @@ const pad = (n) => String(n).padStart(2, '0')
 
 const FONT_ARRAY = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => img(`font_${n}.png`))
 
-// Always-On Display: only ticks and hour/minute hands.
+// Always-On Display: only ticks and hour/minute hands, no hub.
 // Created with the AOD show level in every build; when the system builds the face directly in AOD
 // (hmSetting.getScreenType() === AOD, as in the official editable-pointer example) only these are created.
 function buildAod() {
   aodTicks.forEach((t) => hmUI.createWidget(hmUI.widget.IMG, { x: t.x, y: t.y, src: t.src, show_level: LV_AOD }))
+  // minute hand first, hour hand second: the hour hand stays on top of the minute hand
   hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-    hour_centerX: CX, hour_centerY: CY,
-    hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
     minute_centerX: CX, minute_centerY: CY,
     minute_posX: pivots.minute.x, minute_posY: pivots.minute.y, minute_path: img('minute_aod.png'),
     show_level: LV_AOD
   })
-  hmUI.createWidget(hmUI.widget.IMG, { x: CX - 12, y: CY - 12, w: 24, h: 24, src: img('center_aod.png'), show_level: LV_AOD })
+  hmUI.createWidget(hmUI.widget.TIME_POINTER, {
+    hour_centerX: CX, hour_centerY: CY,
+    hour_posX: pivots.hour.x, hour_posY: pivots.hour.y, hour_path: img('hour_aod.png'),
+    show_level: LV_AOD
+  })
 }
 
 function isAodScreen() {

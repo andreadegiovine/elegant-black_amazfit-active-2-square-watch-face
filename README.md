@@ -156,7 +156,7 @@ Tips:
 
 Black pixels are off, so power use follows how many bright pixels are lit and how bright they are:
 
-- Keep the background pure black (`#000000`) and use grey instead of white in AOD (default `#808080`).
+- Keep the background pure black (`#000000`) and use white by default in AOD as the Zepp spec asks; a darker grey saves more power.
 - Prefer thin or outlined hands and outlined ticks in AOD, no minute ticks, no seconds hand.
 - Data values use Zepp OS data bindings, so the system updates them without JavaScript polling; only the date text
   is refreshed once a minute.

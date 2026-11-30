@@ -141,7 +141,7 @@ const DEFAULTS = {
   "aodMinuteTicks": false,
   "aodNumbers": false,
   "colorNormal": "#ffffff",
-  "colorAod": "#808080",
+  "colorAod": "#ffffff",
   "aodHands": "outline",
   "aodOutlineTicks": true,
   "valueDigits": 5,
@@ -157,7 +157,8 @@ const DEFAULTS = {
     "pai"
   ],
   "editMask": 0,
-  "editFgMask": 0
+  "editFgMask": 0,
+  "aodHandGap": 14
 };
 const GROUPS = [
   ["Display", [
@@ -183,7 +184,8 @@ const GROUPS = [
     ["minW", "Minuti: spessore", 2, 16, 1],
     ["secLen", "Secondi: lunghezza", 80, 215, 1],
     ["secTail", "Secondi: coda", 0, 60, 1],
-    ["secW", "Secondi: spessore", 1, 6, 0.5]]],
+    ["secW", "Secondi: spessore", 1, 6, 0.5],
+    ["aodHandGap", "AOD: distanza dal centro", 0, 40, 1]]],
   ["Testi (solo normale)", [
     ["dateSize", "Data: dimensione", 14, 44, 1],
     ["dateY", "Data: distanza dall'alto", 20, 215, 1],
@@ -384,17 +386,24 @@ function handPoly(len, tail, w) {
   const hw = w / 2, sh = Math.min(18, len * 0.3);
   return `${0},${-len} ${hw},${-len + sh} ${hw},${tail} ${-hw},${tail} ${-hw},${-len + sh}`;
 }
-function handsSvg(c, withSeconds, color, ws, outline) {
+// Paint of a hand: outline hands are filled with black, so the hour hand (on top) hides the minute hand below
+const handPaint = (color, outline) => outline ? `fill="#000" stroke="${color}" stroke-width="1" stroke-linejoin="miter"` : `fill="${color}"`;
+function handsSvg(c, withSeconds, color, ws, outline, aod) {
   const cx = c.W / 2, cy = c.H / 2;
   const ah = (c.h % 12) * 30 + c.m * 0.5, am = c.m * 6 + c.s * 0.1, as = c.s * 6;
-  const paint = outline ? `fill="none" stroke="${color}" stroke-width="1" stroke-linejoin="miter"` : `fill="${color}"`;
+  const paint = handPaint(color, outline);
   let out = `<g transform="translate(${cx} ${cy})">`;
+  if (aod) {
+    // AOD: no hub, hands start at a distance from the center, hour hand on top of the minute hand
+    const gap = -c.aodHandGap;
+    out += `<polygon transform="rotate(${am})" points="${handPoly(c.minLen, gap, c.minW * ws)}" ${paint}/>`;
+    out += `<polygon transform="rotate(${ah})" points="${handPoly(c.hourLen, gap, c.hourW * ws)}" ${paint}/>`;
+    return out + `</g>`;
+  }
   out += `<polygon transform="rotate(${ah})" points="${handPoly(c.hourLen, c.hourTail, c.hourW * ws)}" ${paint}/>`;
   out += `<polygon transform="rotate(${am})" points="${handPoly(c.minLen, c.minTail, c.minW * ws)}" ${paint}/>`;
   if (withSeconds) out += `<rect transform="rotate(${as})" x="${-c.secW / 2}" y="${-c.secLen}" width="${c.secW}" height="${c.secLen + c.secTail}" fill="${color}"/>`;
-  out += outline
-    ? `<circle r="9.5" fill="#000" stroke="${color}" stroke-width="1"/><circle r="4" fill="none" stroke="${color}" stroke-width="1"/></g>`
-    : `<circle r="10" fill="${color}"/><circle r="4" fill="#000"/></g>`;
+  out += `<circle r="10" fill="${color}"/><circle r="4" fill="#000"/></g>`;
   return out;
 }
 
@@ -408,7 +417,7 @@ function svgFor(c, part, framed) {
       `<text x="${W / 2}" y="${c.dateY + c.dateSize * 0.36}" text-anchor="middle" font-family='${FONT}' font-size="${c.dateSize}" fill="${cn}">${c.dateText}</text>` +
       rowSvg(c, cn) + handsSvg(c, true, cn, 1, false);
   } else if (part === "aod") {
-    body = ticksSvg(c, c.aodMinuteTicks, ca, c.aodOutlineTicks) + (c.aodNumbers ? numbersSvg(c, ca) : "") + handsSvg(c, false, ca, wsA, outA);
+    body = ticksSvg(c, c.aodMinuteTicks, ca, c.aodOutlineTicks) + (c.aodNumbers ? numbersSvg(c, ca) : "") + handsSvg(c, false, ca, wsA, outA, true);
   } else if (part === "bg") {
     body = ticksSvg(c, true, cn, false) + numbersSvg(c, cn);
   } else if (part === "bg_aod") {
@@ -422,10 +431,11 @@ function svgFor(c, part, framed) {
 
 // Singole immagini per l'export (hand: pivot a x = w/2, y = 4 + len)
 function handSvg(len, tail, w, kind, color, outline) {
-  const iw = kind === "second" ? 12 : 24, ih = len + tail + 8, px = iw / 2, py = 4 + len;
+  // a negative tail starts the hand away from the center; the image always contains the pivot
+  const iw = kind === "second" ? 12 : 24, ih = len + Math.max(tail, 0) + 8, px = iw / 2, py = 4 + len;
   const shape = kind === "second"
     ? `<rect x="${px - w / 2}" y="4" width="${w}" height="${len + tail}" fill="${color}"/>`
-    : `<polygon transform="translate(${px} ${py})" points="${handPoly(len, tail, w)}" ${outline ? `fill="none" stroke="${color}" stroke-width="1" stroke-linejoin="miter"` : `fill="${color}"`}/>`;
+    : `<polygon transform="translate(${px} ${py})" points="${handPoly(len, tail, w)}" ${handPaint(color, outline)}/>`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${iw}" height="${ih}" viewBox="0 0 ${iw} ${ih}">${shape}</svg>`, w: iw, h: ih, px, py };
 }
 function exportParts(c) {
@@ -434,8 +444,8 @@ function exportParts(c) {
   const hour = handSvg(c.hourLen, c.hourTail, c.hourW, "hour", cn);
   const minute = handSvg(c.minLen, c.minTail, c.minW, "minute", cn);
   const second = handSvg(c.secLen, c.secTail, c.secW, "second", cn);
-  const hourA = handSvg(c.hourLen, c.hourTail, c.hourW * wsA, "hour", ca, outA);
-  const minuteA = handSvg(c.minLen, c.minTail, c.minW * wsA, "minute", ca, outA);
+  const hourA = handSvg(c.hourLen, -c.aodHandGap, c.hourW * wsA, "hour", ca, outA);
+  const minuteA = handSvg(c.minLen, -c.aodHandGap, c.minW * wsA, "minute", ca, outA);
   // hub: filled, or only outlines when the AOD hands are "outline"
   const center = (col, outline) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">${outline
     ? `<circle cx="12" cy="12" r="9.5" fill="#000" stroke="${col}" stroke-width="1"/><circle cx="12" cy="12" r="4" fill="none" stroke="${col}" stroke-width="1"/>`
@@ -445,7 +455,7 @@ function exportParts(c) {
     ...aodTickParts(c),
     "hour.png": hour, "minute.png": minute, "second.png": second,
     "hour_aod.png": hourA, "minute_aod.png": minuteA,
-    "center.png": center(cn, false), "center_aod.png": center(ca, outA),
+    "center.png": center(cn, false),
     ...iconParts(c, cn)
   };
 }
@@ -523,7 +533,7 @@ function buildControls() {
   col.innerHTML = `<legend>Colori e AOD</legend>
     <div class="row text"><label for="c-colorNormal">Colore normale</label><input type="color" id="c-colorNormal"></div>
     <div class="row text"><label for="c-colorAod">Colore AOD</label><input type="color" id="c-colorAod"></div>
-    <p class="note">Grigio AOD predefinito #808080. Più scuro = meno consumo, ma meno leggibile.</p>
+    <p class="note">Colore AOD predefinito bianco, come chiedono le specifiche Zepp. Più scuro = meno consumo.</p>
     <div class="radios" role="radiogroup" aria-label="Lancette AOD">
       <span class="rl">Lancette AOD</span>
       <label><input type="radio" name="aodHands" value="normal"> Normali</label>

@@ -41,7 +41,7 @@
   "aodMinuteTicks": false,
   "aodNumbers": false,
   "colorNormal": "#ffffff",
-  "colorAod": "#808080",
+  "colorAod": "#ffffff",
   "aodHands": "outline",
   "aodOutlineTicks": true,
   "valueDigits": 5,
@@ -57,5 +57,6 @@
     "pai"
   ],
   "editMask": 0,
-  "editFgMask": 0
+  "editFgMask": 0,
+  "aodHandGap": 14
 }
