@@ -58,5 +58,11 @@
   ],
   "editMask": 0,
   "editFgMask": 0,
-  "aodHandGap": 14
+  "aodHandGap": 14,
+  "statuses": [
+    "disconnect",
+    "disturb"
+  ],
+  "statusGap": 12,
+  "statusPreview": true
 }

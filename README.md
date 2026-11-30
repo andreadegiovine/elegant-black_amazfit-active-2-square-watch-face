@@ -16,6 +16,9 @@ Everything is designed in a browser-based **editor**; a small script turns the d
   down to the screen edge (390×450 px, 341 ppi, 86 px corner radius).
 - Big numerals on 12 / 3 / 6 / 9, smaller numerals on the other hours.
 - Date line (`SAT 28/11/26` style) and a row of up to **three data fields**, each with an icon.
+- **System status icons** between the 12 and the date (Bluetooth disconnected, do not disturb, alarm, lock), shown by
+  the watch only while active. The watch face API cannot read these statuses, so each icon keeps a fixed slot; the
+  group is centered on the icons you choose, and a single icon is always exactly centered.
 - **Editable data fields**: long-press the watch face, tap the pencil and pick another data type
   (battery, steps, heart rate, calories, distance, stand hours, active minutes, PAI).
 - **Separate Always-On Display (AOD) layout** built to save battery: no seconds hand, no minute ticks, no numerals,
@@ -85,6 +88,7 @@ All keys are optional; missing keys fall back to the defaults in `designer/confi
 | `colorNormal`, `colorAod` | normal and AOD colors (`#rrggbb`) |
 | `aodHands` | `normal`, `thin` or `outline` |
 | `aodOutlineTicks`, `aodMinuteTicks`, `aodNumbers` | outlined AOD ticks, minute ticks / numerals in AOD |
+| `statuses`, `statusGap`, `statusPreview` | system status icons between the 12 and the date (`disconnect`, `disturb`, `clock`, `lock`), gap between them, show them in the preview |
 | `editMask`, `editFgMask` | opacity (0–1) of the two black masks shown in edit mode (official example: 1 and 0.7) |
 | `dateText`, `h`, `m`, `s` | preview-only values |
 

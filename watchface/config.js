@@ -154,6 +154,20 @@ export const CFG = {
       "y": 0
     }
   ],
+  "statusIcons": [
+    {
+      "type": "DISCONNECT",
+      "src": "images/status_disconnect.png",
+      "x": 172,
+      "y": 78
+    },
+    {
+      "type": "DISTURB",
+      "src": "images/status_disturb.png",
+      "x": 199,
+      "y": 78
+    }
+  ],
   "pivots": {
     "hour": {
       "x": 12,

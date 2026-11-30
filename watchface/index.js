@@ -3,7 +3,7 @@
 // Posizioni, colori e dati arrivano da config.js, generato dal designer (tools/render_assets.js).
 import { CFG } from './config'
 
-const { aodTicks, W, H, img: IMG, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
+const { aodTicks, statusIcons, W, H, img: IMG, color: COLOR, dateSize, dateY, rowY, rowGap, valueWidth, digit, zone, zones, options, icons, pivots } = CFG
 const CX = W / 2
 const CY = H / 2
 const img = (n) => `${IMG}/${n}`
@@ -92,6 +92,14 @@ WatchFace({
     }
     updateDate()
     timer.createTimer(60000, 60000, updateDate, {})
+
+    // System status icons (Bluetooth disconnected, do not disturb, alarm, lock): the watch shows each one
+    // only while that status is active
+    statusIcons.forEach((st) => {
+      const type = hmUI.system_status ? hmUI.system_status[st.type] : undefined
+      if (type === undefined) return
+      hmUI.createWidget(hmUI.widget.IMG_STATUS, { x: st.x, y: st.y, type, src: st.src, show_level: LV_NORMAL })
+    })
 
     // Riga dati: ogni zona mostra un dato (valore a destra + icona), modificabile dall'orologio
     const drawData = (z, id) => {

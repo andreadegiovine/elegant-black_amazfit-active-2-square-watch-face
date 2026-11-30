@@ -38,6 +38,7 @@ const PREVIEW = { w: 266, h: 307 }    // watch face preview size for the Active 
   const sizes = {}
   const pivots = {}
   const aodTicks = []
+  const statusIcons = []
   for (const [name, p] of Object.entries(parts)) {
     await page.setViewportSize({ width: p.w, height: p.h })
     // always RGBA, like the images of the official template: cutting the top-left pixel keeps an alpha
@@ -48,6 +49,7 @@ const PREVIEW = { w: 266, h: 307 }    // watch face preview size for the Active 
     await page.screenshot({ path: path.join(outDir, name), omitBackground: true, clip: { x: 0, y: 0, width: p.w, height: p.h } })
     sizes[name] = { w: p.w, h: p.h }
     if (p.px !== undefined) pivots[name] = { x: p.px, y: p.py }
+    if (p.status) statusIcons.push({ type: p.status.type, src: `${IMG_DIR}/${name}`, x: p.status.x, y: p.status.y })
     if (p.pos) aodTicks.push({ src: `${IMG_DIR}/${name}`, x: p.pos.x, y: p.pos.y })
   }
   await browser.close()
@@ -70,6 +72,7 @@ const PREVIEW = { w: 266, h: 307 }    // watch face preview size for the Active 
     options: cfg.editable ? g.used : [],
     icons,
     aodTicks,
+    statusIcons,
     pivots: { hour: pivots['hour.png'], minute: pivots['minute.png'], second: pivots['second.png'] }
   }
   fs.writeFileSync(path.join(root, 'watchface/config.js'),

@@ -158,7 +158,13 @@ const DEFAULTS = {
   ],
   "editMask": 0,
   "editFgMask": 0,
-  "aodHandGap": 14
+  "aodHandGap": 14,
+  "statuses": [
+    "disconnect",
+    "disturb"
+  ],
+  "statusGap": 12,
+  "statusPreview": true
 };
 const GROUPS = [
   ["Display", [
@@ -186,6 +192,8 @@ const GROUPS = [
     ["secTail", "Secondi: coda", 0, 60, 1],
     ["secW", "Secondi: spessore", 1, 6, 0.5],
     ["aodHandGap", "AOD: distanza dal centro", 0, 40, 1]]],
+  ["Icone di stato", [
+    ["statusGap", "Spazio tra le icone", 0, 40, 1]]],
   ["Testi (solo normale)", [
     ["dateSize", "Data: dimensione", 14, 44, 1],
     ["dateY", "Data: distanza dall'alto", 20, 215, 1],
@@ -356,6 +364,53 @@ function rowSvg(c, color) {
   return out;
 }
 const svgWrap = (w, h, inner) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${inner}</svg>`, w, h });
+// System status icons (IMG_STATUS): shown by the watch only while the status is active.
+// The watch face API cannot read these statuses, so each icon has a fixed slot: the box is centered
+// on the icons chosen here (a single icon is exactly centered).
+const STATUS = {
+  disconnect: { label: "Bluetooth disconnesso", sys: "DISCONNECT", ratio: 0.7 },
+  disturb:    { label: "Non disturbare", sys: "DISTURB", ratio: 0.9 },
+  clock:      { label: "Sveglia attiva", sys: "CLOCK", ratio: 0.95 },
+  lock:       { label: "Blocco schermo", sys: "LOCK", ratio: 0.8 }
+};
+function statusInner(id, w, h, color) {
+  switch (id) {
+    case "disconnect":
+      return nested(w, h, "0 0 70 100", `<path d="M18 30 L52 62 L35 78 L35 22 L52 38 L18 70" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><line x1="8" y1="10" x2="62" y2="90" stroke="${color}" stroke-width="7" stroke-linecap="round"/>`);
+    case "disturb":
+      return nested(w, h, "0 0 100 100", `<path d="M58 6 A46 46 0 1 0 94 66 A38 38 0 1 1 58 6 Z" fill="${color}"/>`);
+    case "clock":
+      return nested(w, h, "0 0 100 100", `<path d="M50 6 C30 6 22 24 22 42 L22 62 L10 76 L90 76 L78 62 L78 42 C78 24 70 6 50 6 Z" fill="${color}"/><circle cx="50" cy="88" r="9" fill="${color}"/>`);
+    case "lock":
+      return nested(w, h, "0 0 80 100", `<path d="M20 46 L20 30 A20 20 0 0 1 60 30 L60 46" fill="none" stroke="${color}" stroke-width="9"/><rect x="6" y="44" width="68" height="52" rx="8" fill="${color}"/>`);
+  }
+  return "";
+}
+function statusGeom(c) {
+  const ids = Object.keys(STATUS).filter(k => (c.statuses || []).includes(k));
+  const h = c.iconSize, ws = ids.map(id => Math.round(h * STATUS[id].ratio));
+  const total = ws.reduce((a, b) => a + b, 0) + Math.max(ids.length - 1, 0) * c.statusGap;
+  // vertical center: halfway between the bottom of the "12" and the top of the date
+  const th = c.numBig * 0.716, half = th / 2, inset = c.tickMain + c.numGap + half;
+  const HH = c.H / 2 - c.margin;
+  const y12 = c.H / 2 - (HH - inset);           // center of the "12"
+  const bottom12 = y12 + th / 2, dateTop = c.dateY - c.dateSize * 0.356;
+  const yc = (bottom12 + dateTop) / 2;
+  let x = Math.round((c.W - total) / 2);
+  return ids.map((id, i) => { const it = { id, w: ws[i], h, x, y: Math.round(yc - h / 2) }; x += ws[i] + c.statusGap; return it; });
+}
+function statusSvg(c, color) {
+  if (!c.statusPreview) return "";
+  return statusGeom(c).map(s => `<g transform="translate(${s.x} ${s.y})">${statusInner(s.id, s.w, s.h, color)}</g>`).join("");
+}
+function statusParts(c, color) {
+  const out = {};
+  statusGeom(c).forEach(s => {
+    out[`status_${s.id}.png`] = { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}">${statusInner(s.id, s.w, s.h, color)}</svg>`, w: s.w, h: s.h, status: { type: STATUS[s.id].sys, x: s.x, y: s.y } };
+  });
+  return out;
+}
+
 function iconParts(c, color) {
   const g = rowGeom(c), out = {};
   for (const id in METRICS) {
@@ -415,7 +470,7 @@ function svgFor(c, part, framed) {
   if (part === "normal") {
     body = ticksSvg(c, true, cn, false) + numbersSvg(c, cn) +
       `<text x="${W / 2}" y="${c.dateY + c.dateSize * 0.36}" text-anchor="middle" font-family='${FONT}' font-size="${c.dateSize}" fill="${cn}">${c.dateText}</text>` +
-      rowSvg(c, cn) + handsSvg(c, true, cn, 1, false);
+      rowSvg(c, cn) + statusSvg(c, cn) + handsSvg(c, true, cn, 1, false);
   } else if (part === "aod") {
     body = ticksSvg(c, c.aodMinuteTicks, ca, c.aodOutlineTicks) + (c.aodNumbers ? numbersSvg(c, ca) : "") + handsSvg(c, false, ca, wsA, outA, true);
   } else if (part === "bg") {
@@ -456,7 +511,8 @@ function exportParts(c) {
     "hour.png": hour, "minute.png": minute, "second.png": second,
     "hour_aod.png": hourA, "minute_aod.png": minuteA,
     "center.png": center(cn, false),
-    ...iconParts(c, cn)
+    ...iconParts(c, cn),
+    ...statusParts(c, cn)
   };
 }
 
@@ -493,6 +549,24 @@ function buildControls() {
       fs.appendChild(row);
       inputs.aodMinuteTicks = row.querySelector("input");
       inputs.aodMinuteTicks.addEventListener("change", () => { cfg.aodMinuteTicks = inputs.aodMinuteTicks.checked; render(); });
+    }
+    if (title === "Icone di stato") {
+      const box = document.createElement("div");
+      box.className = "radios";
+      box.innerHTML = `<span class="rl">Mostra quando attivo (stessa dimensione delle icone in basso)</span>` +
+        Object.entries(STATUS).map(([k, m]) => `<label><input type="checkbox" data-status="${k}"> ${m.label}</label>`).join("") +
+        `<label><input type="checkbox" id="c-statusPreview"> Anteprima: mostra le icone</label>`;
+      fs.appendChild(box);
+      const note = document.createElement("p");
+      note.className = "note";
+      note.textContent = "L'orologio non comunica quali stati sono attivi: ogni icona ha un posto fisso e il gruppo è centrato sulle icone scelte. Con una sola icona è sempre al centro.";
+      fs.appendChild(note);
+      inputs.statuses = Array.from(box.querySelectorAll("input[data-status]"));
+      inputs.statuses.forEach(cb => cb.addEventListener("change", () => {
+        cfg.statuses = inputs.statuses.filter(x => x.checked).map(x => x.dataset.status); render();
+      }));
+      inputs.statusPreview = box.querySelector("#c-statusPreview");
+      inputs.statusPreview.addEventListener("change", () => { cfg.statusPreview = inputs.statusPreview.checked; render(); });
     }
     if (title === "Numeri") {
       const row = document.createElement("div");
@@ -554,6 +628,7 @@ function buildControls() {
 function syncInputs() {
   for (const [key, el] of Object.entries(inputs)) {
     if (key === "options") el.forEach(cb => { cb.checked = cfg.options.includes(cb.dataset.opt); });
+    else if (key === "statuses") el.forEach(cb => { cb.checked = (cfg.statuses || []).includes(cb.dataset.status); });
     else if (Array.isArray(el)) el.forEach(r => { r.checked = r.value === cfg[key]; });
     else if (el.type === "checkbox") el.checked = !!cfg[key];
     else el.value = cfg[key];
